@@ -117,6 +117,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .scroll{overflow:auto;max-height:420px}#q{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);background:var(--pan);border-radius:8px;padding:0 14px;margin-bottom:8px}
 .src{color:var(--mute);font-size:14px;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
 #pop{position:fixed;z-index:50;width:min(20em,calc(100vw - 24px));background:#1257e0;color:#fff;padding:.85em 1em;font-size:16px;line-height:1.55;border-radius:10px;box-shadow:0 8px 30px #0005}#pop b{display:block;font-size:1.06em}#pop.big{width:min(42em,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}#pop .ls{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;margin-top:10px}#pop .ls b{font-size:.94em;border-bottom:1px solid #fff8;padding-bottom:4px}#pop ul{list-style:none;margin:4px 0 0;padding:0;font-size:.88em;line-height:1.6}#pop li{display:flex;justify-content:space-between;gap:10px}#pop li span+span{font-variant-numeric:tabular-nums}@media(max-width:600px){#pop .ls{grid-template-columns:1fr}}
+#chg{padding:24px max(3vw,14px) 70px;max-width:1700px;margin:0 auto}#chs{font-size:20px;margin:0 0 14px}#chs .rd{border:3px dashed #e00024;padding:2px 8px}#chj{display:flex;flex-wrap:wrap;gap:8px}#chj button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:none;border-radius:8px;font-weight:650;cursor:pointer}
+#chl>section{border-top:3px solid var(--ink);margin-top:34px;padding-top:16px;scroll-margin-top:10px}#chl>section>h2{font-size:28px;margin:0 0 14px;letter-spacing:-.02em}.cg{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:30px;align-items:start}@media(max-width:900px){.cg{grid-template-columns:minmax(0,1fr)}}.cg .stage{aspect-ratio:16/9;background:#111;cursor:default;border:1px solid var(--line)}.cg .no{color:var(--mute);margin:10px 0 0}
+.cg>ul{list-style:none;margin:0;padding:0;display:grid;gap:18px}.cg>ul p{margin:6px 0 0;font-size:17px;line-height:1.5}.cg>ul span{font-weight:700;margin-right:8px}.cg>ul .be{color:var(--mute)}.cg>ul .af{border:3px dashed #e00024;padding:8px 12px}
+.cv .mk{outline:5px dashed #e00024;outline-offset:5px}.cv .yg .mk{outline-offset:1px}.cv.ma::after{content:"";position:absolute;inset:14px;border:7px dashed #e00024;pointer-events:none}#chg .cv *{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
 /* 챗봇 */
 #cb{position:fixed;right:14px;bottom:74px;z-index:39;width:46px;height:46px;padding:0;border:1px solid #777;border-radius:50%;background:#111;color:#fff;cursor:pointer;display:grid;place-items:center}#cb:hover,#cb[aria-expanded=true]{background:var(--or);border-color:var(--or);color:#111}#cb svg{width:22px;height:22px;display:block}
 #chat{position:fixed;right:14px;bottom:130px;z-index:40;width:min(430px,calc(100vw - 20px));height:min(660px,calc(100dvh - 146px));display:flex;flex-direction:column;background:var(--pan);color:var(--ink);border:2px solid #111;border-radius:10px;overflow:hidden;box-shadow:0 10px 40px #0006}
@@ -138,7 +142,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 </style>
 </head>
 <body>
-<div class="top" role="tablist" aria-label="화면 선택"><button role="tab" id="t1" aria-controls="show">발표 화면</button><button role="tab" id="t2" aria-controls="note">발표자 화면</button><span class="sp"></span><button class="fs" id="fs">전체 화면</button></div>
+<div class="top" role="tablist" aria-label="화면 선택"><button role="tab" id="t1" aria-controls="show">발표 화면</button><button role="tab" id="t2" aria-controls="note">발표자 화면</button><button role="tab" id="t3" aria-controls="chg">수정 내용</button><span class="sp"></span><button class="fs" id="fs">전체 화면</button></div>
 <main id="show" role="tabpanel" aria-labelledby="t1"><div class="stage" id="st1"></div><div class="ctl"><button data-go="-1" aria-label="이전">이전</button><div class="pg" id="pg"></div><button data-go="1" aria-label="다음">다음</button></div></main>
 <main id="note" class="ui" role="tabpanel" aria-labelledby="t2" hidden><div class="gr">
 <div class="pv"><div class="stage" id="st2"></div><div class="bar"><button data-go="-1">이전</button><button data-go="1" class="go">다음</button><span id="pos"></span></div>
@@ -147,6 +151,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 <div class="nx" id="nxb"><div class="stage" id="st3" style="cursor:default"></div><div><div style="color:var(--mute);font-size:14px">다음 장</div><b id="nxt"></b></div></div></div>
 <div><h2 id="nh"></h2><ol class="say" id="say"></ol><div class="one" id="one"></div><h3>예상 질문</h3><div id="qa"></div><h3>해석 범위</h3><p id="care" style="margin:0"></p><h3 id="evh">근거 자료</h3><div id="ev"></div></div>
 </div><p class="src">자료: 미국 인사관리처(OPM) FEVS 2022~2024 공개 자료, 팀 전처리본 v2. 모든 비율은 가중치를 적용하고 “모름”과 빈칸을 뺐습니다. 부서는 공개 자료의 하위 조직(level1)입니다. 만족이 낮은 31곳 등 일부 이름은 한국어로 옮겼고 나머지는 원문입니다.</p></main>
+<main id="chg" class="ui" role="tabpanel" aria-labelledby="t3" hidden><p id="chs"></p><div id="chj"></div><div id="chl"></div></main>
 <div id="pop" role="tooltip" hidden></div>
 <button id="cb" aria-label="챗봇에게 질문하기" title="챗봇에게 질문하기" aria-expanded="false" aria-controls="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></button>
 <section id="chat" aria-label="챗봇" hidden><div class="ch"><b>분석 결과에 대해 물어보세요</b><button id="cx">닫기</button></div><div id="cl" aria-live="polite"></div><form id="cf"><input id="ci" aria-label="질문" placeholder="질문을 입력하세요" autocomplete="off" maxlength="300"><button id="cs">보내기</button></form><p class="cn" id="cn"></p></section>
@@ -315,14 +320,31 @@ c.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',+e.dataset.s<=
 const rows=()=>{const d=$('dl');if(!d)return;const v=q.trim().toLowerCase();d.innerHTML=tbl(['부서','차이','만족','결과'],D.dep.filter(r=>!v||(r[0]+' '+r[1]+' '+r[9]).toLowerCase().includes(v)).map(r=>[`${r[1]} (${r[0]})`,f1(r[2])+'%p',f1(r[3])+'%',['','차이만 큼','놓친 곳','둘 다'][r[4]]]))};
 let shown=-1;
 $('pg').innerHTML=S.map((x,k)=>`<button data-page="${k}" class="${k&&x.g!==S[k-1].g?'gs':''}" aria-label="${k+1}. ${x.t}"></button>`).join('');
-const draw=()=>{mount($('st1'),i,s);const N=S[i];[...$('pg').children].forEach((b,k)=>{b.classList.toggle('on',k<=i);b.setAttribute('aria-current',k===i)});
+const draw=()=>{if(tab===2)return chg();mount($('st1'),i,s);const N=S[i];[...$('pg').children].forEach((b,k)=>{b.classList.toggle('on',k<=i);b.setAttribute('aria-current',k===i)});
 if(tab){mount($('st2'),i,s,1);$('nxb').hidden=i===S.length-1;if(i<S.length-1){mount($('st3'),i+1,9,1);$('nxt').textContent=S[i+1].t}
 $('pos').textContent=`${i+1} / ${S.length}장, 클릭 ${s} / ${N.n}`;document.querySelectorAll('[data-jump]').forEach(b=>b.setAttribute('aria-current',+b.dataset.jump===N.g));$('say').innerHTML=N.say.map((t,k)=>`<li class="${k===s?'now':''}">${t}</li>`).join('');
 if(shown!==i){shown=i;$('nh').textContent=N.t;$('one').textContent=N.one;$('care').textContent=N.care;$('qa').innerHTML=N.qa.map(([a,b])=>`<details><summary>${a}</summary><p>${b}</p></details>`).join('');$('ev').innerHTML=N.ev();if($('q')){$('q').value=q;$('q').oninput=e=>{q=e.target.value;rows()};rows()}}}};
 let ch=null;try{ch=new BroadcastChannel('fevs-talk');ch.onmessage=e=>{if(Number.isInteger(e.data?.i)&&S[e.data.i]){i=e.data.i;s=e.data.s|0;hide();draw()}}}catch{}
 const send=()=>{try{ch?.postMessage({i,s})}catch{}};
 const go=d=>{hide();if(d>0){if(s<S[i].n)s++;else if(i<S.length-1){i++;s=0}}else{if(s>0)s--;else if(i>0){i--;s=S[i].n}}draw();send()};
-const pick=n=>{tab=n;$('show').hidden=!!n;$('note').hidden=!n;$('t1').setAttribute('aria-selected',!n);$('t2').setAttribute('aria-selected',!!n);hide();draw()};
+/* 수정 내용 탭: [장 제목, 화면에서 점선을 칠 곳, [[바뀐 곳, 전, 후], …]] 다음에 고칠 때는 이 목록만 바꾼다 */
+const CHG={when:'2026-12-26',sum:'27장 → 28장. 9개 장을 고치거나 더했습니다.',list:[
+['3년 동안 모인 답 186만 건','.mt',[['화면 아래 글','응답률은 관리보고서 7쪽','응답률은 관리보고서 4쪽 (보고서에 찍힌 쪽 번호로 고침)'],['예상 질문','','기관 크기에 따라 응답률이 다른가요? 직원 100~999명 기관 71%, 7만 5천 명 이상 37% (2024년)'],['예상 질문','','왜 해마다 조사하나요? 미국 법이 모든 기관에 해마다 직원 설문을 하도록 정했습니다.']]],
+['빈칸도 의미가 있다','.mt',[['화면 아래 글','547,745건(빈칸 포함), 459,677건(모두 답함)','547,745건(빈칸 포함, 기본), 459,677건(모두 답함, 확인용)'],['발표자 말','두 가지로 계산했습니다.','빈칸을 포함한 547,745건을 기본으로 쓰고, 모두 답한 459,677건으로 한 번 더 확인했습니다.'],['예상 질문','왜 비워 두었나요? 알 수 없습니다.','빈칸은 왜 생기나요? 답하지 않았거나 OPM이 가린 것입니다. 2024년은 소속과 인적사항이 모두 같은 사람이 5명 미만이면 일부를 지웠습니다.']]],
+['많이 답한 쪽으로 기울지 않게','',[['예상 질문','','가중치는 어떻게 만들었나요? 기본값을 정하고, 답하지 않은 사람만큼 키우고, 성별·하위 조직·소수집단 여부의 비율을 맞춥니다.'],['예상 질문','','가중치로 모든 구성이 맞춰지나요? 아닙니다. 급여 등급은 마지막에 맞추는 항목이 아닙니다.']]],
+['평균은 2년 연속 올랐다','',[['발표자 말','답한 사람을 관리자와 실무자로 나눠 보면 어떨까요?','그런데 질문을 하나씩 보면 어떨까요? (새로 넣은 다음 장으로 이어짐)'],['예상 질문','','몰입 환경 73%는 높은 편인가요? 2010년 도입 이후 가장 높습니다.'],['예상 질문','','기관 크기에 따라 다른가요? 2024년 만족은 100~999명 기관 70%, 7만 5천 명 이상 65%입니다.']]],
+['사명감은 높고, 성과 인정은 낮다','*',[['새로 넣은 장','없음','점수가 가장 높은 질문 3개와 가장 낮은 질문 3개를 3년 값으로 보여 줍니다. 성과 인정(Q17)은 3년 모두 가장 낮았습니다.']]],
+['상사의 경청은 차이가 작다','',[['예상 질문','조건을 맞추면 경청 3.2%p, 발언권 14.1%p','조건을 맞추면 경청 3.5%p, 발언권 14.6%p']]],
+['조건을 맞춰도 차이는 남는다','.yg .v,.end,.mt',[['2022년 숫자','19.3 → 18.2%p','19.4 → 18.4%p'],['2023년 숫자','15.7 → 14.4%p','15.9 → 14.8%p'],['2024년 숫자','15.6 → 14.1%p','15.3 → 14.6%p'],['화면 문장','90~94%가 남았습니다','93~95%가 남았습니다'],['화면 아래 글','막대는 459,677건(모두 답함)','막대는 547,745건(빈칸 포함)'],['바꾼 이유','','빈칸이 있는 사람은 만족이 더 낮습니다(58.9%와 65.2%). 이들을 빼지 않으려고 기준을 바꿨습니다.'],['발표자 말','','인적사항을 빠짐없이 답한 사람만 봐도 14.1%p로 비슷합니다.'],['근거 표','모두 답한 사람 기준','빈칸 포함 기준으로 8개 질문을 모두 바꿈']]],
+['절반을 놓친다','',[['예상 질문','','차이를 재는 방법을 바꾸면 달라지나요? 만족과의 상관계수가 −0.25에서 0.16이 되지만, 어느 쪽이든 관계가 약합니다.']]],
+['먼저, 실무자에게 물어라','',[['발표자 말','성과를 알아준다고 느끼는 부서일수록 실무자 만족도 높았습니다.','성과 인정은 3년 모두 점수가 가장 낮았고, 관리자와 실무자의 차이는 2위였습니다. (앞에 더함)'],['예상 질문','','실무자의 답으로 부서를 고르면 더 잘 찾나요? 만족이 낮은 31곳 중 차이로는 15곳, 성과 인정으로는 26곳을 찾습니다.'],['예상 질문','','다음에는 왜 성과 인정을 보나요?'],['근거 표','','무엇으로 고를 때 만족이 낮은 부서를 몇 곳 찾는지 비교한 표']]]
+]};
+const chg=()=>{const L=CHG.list.map(c=>[S.findIndex(x=>x.t===c[0]),...c]).filter(c=>c[0]>=0);if(!$('chl').childElementCount){$('chs').innerHTML=`${CHG.when} 수정. ${CHG.sum} <b class="rd">빨간 점선</b>이 바뀐 곳입니다.`;
+$('chj').innerHTML=L.map(c=>`<button data-ch="${c[0]}">${c[0]+1}장</button>`).join('');
+$('chl').innerHTML=L.map(([k,t,m,r])=>`<section id="ch${k}"><h2>${k+1}장. ${t}</h2><div class="cg"><div><div class="stage"></div>${m?'':'<p class="no">발표 화면은 그대로이고, 발표자 화면만 바뀌었습니다</p>'}</div><ul>${r.map(([w,a,b])=>`<li><b>${w}</b>${a?`<p class="be"><span>전</span>${a}</p>`:''}<p class="af">${w==='바꾼 이유'?'':`<span>${a?'후':'추가'}</span>`}${b}</p></li>`).join('')}</ul></div></section>`).join('')}
+L.forEach(([k,,m])=>{const b=$('ch'+k).querySelector('.stage');mount(b,k,S[k].n,1);const c=b.firstElementChild;if(!c||!m)return;if(m==='*')c.classList.add('ma');else c.querySelectorAll(m).forEach(e=>e.classList.add('mk'))})};
+
+const pick=n=>{tab=n;['show','note','chg'].forEach((x,k)=>{$(x).hidden=k!==n;$('t'+(k+1)).setAttribute('aria-selected',k===n)});hide();draw()};
 const pop=$('pop'),hide=()=>{pop.hidden=true;document.querySelectorAll('.term.open').forEach(e=>e.classList.remove('open'))};
 const open=b=>{const [a,t]=W[b.dataset.t];pop.textContent='';const h=document.createElement('b');h.textContent=a;pop.append(h,t);const L=W[b.dataset.t][2];pop.classList.toggle('big',!!L);if(L)pop.insertAdjacentHTML('beforeend',L());b.classList.add('open');const cv=b.closest('.cv'),z=cv?cv.getBoundingClientRect().width/cv.offsetWidth:0;pop.style.fontSize=(L?Math.max(15,Math.min(22,19*z)):Math.max(16,Math.min(30,25*z)))+'px';pop.hidden=false;pop.scrollTop=0;const r=b.getBoundingClientRect(),p=pop.getBoundingClientRect();const tx=[...(b.closest('.cv,#note>.gr')||document).querySelectorAll('h2,p,b,.s,.tr,dd,dt,.nm,.num,.l,.r,.t,.hp,text,td,li,summary')].filter(e=>!e.contains(b)).map(e=>e.getBoundingClientRect()).filter(q=>q.width);
 const cx=v=>Math.max(12,Math.min(v,innerWidth-p.width-12)),cy=v=>Math.max(12,Math.min(v,innerHeight-p.height-12));
@@ -333,14 +355,15 @@ document.addEventListener('click',e=>{let t=e.target.closest('.term');const sg=e
 if(!pop.hidden&&!e.target.closest('#pop')){hide();if(e.target.closest('.stage'))return}
 const jb=e.target.closest('[data-jump],[data-page]');if(jb){hide();i=jb.dataset.page?+jb.dataset.page:S.findIndex(x=>x.g===+jb.dataset.jump);jb.blur();s=0;draw();send();return}
 const g=e.target.closest('[data-go]');if(g)return go(+g.dataset.go);if(e.target.closest('#st1,#st2'))go(1)});
-document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='Escape')return hide();if(e.key===' '&&e.target.matches('button,summary'))return;const d={ArrowRight:1,PageDown:1,' ':1,ArrowLeft:-1,PageUp:-1}[e.key];if(d){e.preventDefault();go(d)}});
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='Escape')return hide();if(tab===2)return;if(e.key===' '&&e.target.matches('button,summary'))return;const d={ArrowRight:1,PageDown:1,' ':1,ArrowLeft:-1,PageUp:-1}[e.key];if(d){e.preventDefault();go(d)}});
 $('t1').onclick=()=>{pick(0);try{history.replaceState(null,'','#present')}catch{}};$('t2').onclick=()=>{pick(1);try{history.replaceState(null,'','#notes')}catch{}};
+$('t3').onclick=()=>{pick(2);scrollTo(0,0);try{history.replaceState(null,'','#changes')}catch{}};$('chj').onclick=e=>{const b=e.target.closest('[data-ch]');if(b)$('ch'+b.dataset.ch).scrollIntoView({block:'start'})};
 $('fs').onclick=async()=>{pick(0);try{await document.documentElement.requestFullscreen()}catch{$('fs').textContent='이 창에서는 안 됨'}};
 document.addEventListener('fullscreenchange',()=>{document.body.classList.toggle('fs',!!document.fullscreenElement);draw()});
 const tick=()=>{const v=Math.floor((el+(run?Date.now()-last:0))/1000);$('tm').textContent=String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')};
 $('tgo').onclick=()=>{if(run)el+=Date.now()-last;run=!run;last=Date.now();$('tgo').textContent=run?'멈춤':'시작';tick()};$('trs').onclick=()=>{el=0;last=Date.now();i=0;s=0;tick();draw();send()};setInterval(tick,500);
-addEventListener('hashchange',()=>pick(location.hash==='#notes'?1:0));
-const ro=new ResizeObserver(draw);ro.observe($('st1'));ro.observe($('st2'));ro.observe($('st3'));
+const ht=()=>({'#notes':1,'#changes':2})[location.hash]||0;addEventListener('hashchange',()=>pick(ht()));
+const ro=new ResizeObserver(draw);ro.observe($('st1'));ro.observe($('st2'));ro.observe($('st3'));ro.observe($('chl'));
 // 질문과 가장 가까운 자료를 찾는다. 인터넷이나 AI 없이 글자만 비교한다.
 function ragIndex(D){
   const stop=new Set('알려 려줘 줘요 해줘 뭐야 무엇 인가 가요 나요 어때 때요 얼마 마야 어떻 떻게 게돼 있어 어요 이야 니야 거야 는데 은데 에서 으로 하는 한다 합니 니다 대해 해서 설명 궁금 볼까 할까 인지 는지 그게 이게 뭔가 보여 여줘 말해 예요 에요 인가요 건가 요즘 아닌 닌가 한가 이랑 랑은 이거 그런 이런 저런 혹시 진짜 정말 제일 많이 되나 하나 있나 보나 느끼 끼나 끼는 줄은 거예 까요 주세 세요 그럼 그래 래서 수가 나온'.split(' '));
@@ -568,7 +591,7 @@ $('cf').onsubmit=e=>{e.preventDefault();if(busy){busy.abort();return}const t=inp
 inp.onkeydown=e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.preventDefault()};
 $('chat').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){shut();$('cb').focus()}});note()}
 
-const start=d=>{if(S[d?.i]){i=d.i;s=d.s|0;el=d.el||0;q=d.q||''}pick(d?.tab??(location.hash==='#notes'?1:0));tick()};
+const start=d=>{if(S[d?.i]){i=d.i;s=d.s|0;el=d.el||0;q=d.q||''}pick(d?.tab??ht());tick()};
 try{window.claude?.hot?.snapshot?.(()=>({i,s,tab,q,el:el+(run?Date.now()-last:0)}))}catch{}
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start({});
 }</script>

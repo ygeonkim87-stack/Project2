@@ -117,6 +117,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 .scroll{overflow:auto;max-height:420px}#q{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);background:var(--pan);border-radius:8px;padding:0 14px;margin-bottom:8px}
 .src{color:var(--mute);font-size:14px;margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
 #pop{position:fixed;z-index:50;width:min(20em,calc(100vw - 24px));background:#1257e0;color:#fff;padding:.85em 1em;font-size:16px;line-height:1.55;border-radius:10px;box-shadow:0 8px 30px #0005}#pop b{display:block;font-size:1.06em}#pop.big{width:min(42em,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}#pop .ls{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;margin-top:10px}#pop .ls b{font-size:.94em;border-bottom:1px solid #fff8;padding-bottom:4px}#pop ul{list-style:none;margin:4px 0 0;padding:0;font-size:.88em;line-height:1.6}#pop li{display:flex;justify-content:space-between;gap:10px}#pop li span+span{font-variant-numeric:tabular-nums}@media(max-width:600px){#pop .ls{grid-template-columns:1fr}}
+#chg{padding:24px max(3vw,14px) 70px;max-width:1700px;margin:0 auto}#chs{font-size:20px;margin:0 0 14px}#chs .rd{border:3px dashed #e00024;padding:2px 8px}#chj{display:flex;flex-wrap:wrap;gap:8px}#chj button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:none;border-radius:8px;font-weight:650;cursor:pointer}
+#chl>section{border-top:3px solid var(--ink);margin-top:34px;padding-top:16px;scroll-margin-top:10px}#chl>section>h2{font-size:28px;margin:0 0 14px;letter-spacing:-.02em}.cg{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:30px;align-items:start}@media(max-width:900px){.cg{grid-template-columns:minmax(0,1fr)}}.cg .stage{aspect-ratio:16/9;background:#111;cursor:default;border:1px solid var(--line)}.cg .no{color:var(--mute);margin:10px 0 0}
+.cg>ul{list-style:none;margin:0;padding:0;display:grid;gap:18px}.cg>ul p{margin:6px 0 0;font-size:17px;line-height:1.5}.cg>ul span{font-weight:700;margin-right:8px}.cg>ul .be{color:var(--mute)}.cg>ul .af{border:3px dashed #e00024;padding:8px 12px}
+.cv .mk{outline:5px dashed #e00024;outline-offset:5px}.cv .yg .mk{outline-offset:1px}.cv.ma::after{content:"";position:absolute;inset:14px;border:7px dashed #e00024;pointer-events:none}#chg .cv *{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}
 /*CHATCSS*/
 [hidden]{display:none!important}
 @media(max-width:600px){.top{padding:0 6px;gap:2px}.top [role=tab]{padding:0 11px}.top .fs{padding:0 10px;font-size:14px}.nx{grid-template-columns:110px minmax(0,1fr)}.say li{font-size:18px}}
@@ -124,7 +128,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 </style>
 </head>
 <body>
-<div class="top" role="tablist" aria-label="화면 선택"><button role="tab" id="t1" aria-controls="show">발표 화면</button><button role="tab" id="t2" aria-controls="note">발표자 화면</button><span class="sp"></span><button class="fs" id="fs">전체 화면</button></div>
+<div class="top" role="tablist" aria-label="화면 선택"><button role="tab" id="t1" aria-controls="show">발표 화면</button><button role="tab" id="t2" aria-controls="note">발표자 화면</button><button role="tab" id="t3" aria-controls="chg">수정 내용</button><span class="sp"></span><button class="fs" id="fs">전체 화면</button></div>
 <main id="show" role="tabpanel" aria-labelledby="t1"><div class="stage" id="st1"></div><div class="ctl"><button data-go="-1" aria-label="이전">이전</button><div class="pg" id="pg"></div><button data-go="1" aria-label="다음">다음</button></div></main>
 <main id="note" class="ui" role="tabpanel" aria-labelledby="t2" hidden><div class="gr">
 <div class="pv"><div class="stage" id="st2"></div><div class="bar"><button data-go="-1">이전</button><button data-go="1" class="go">다음</button><span id="pos"></span></div>
@@ -133,6 +137,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 <div class="nx" id="nxb"><div class="stage" id="st3" style="cursor:default"></div><div><div style="color:var(--mute);font-size:14px">다음 장</div><b id="nxt"></b></div></div></div>
 <div><h2 id="nh"></h2><ol class="say" id="say"></ol><div class="one" id="one"></div><h3>예상 질문</h3><div id="qa"></div><h3>해석 범위</h3><p id="care" style="margin:0"></p><h3 id="evh">근거 자료</h3><div id="ev"></div></div>
 </div><p class="src">자료: 미국 인사관리처(OPM) FEVS 2022~2024 공개 자료, 팀 전처리본 v2. 모든 비율은 가중치를 적용하고 “모름”과 빈칸을 뺐습니다. 부서는 공개 자료의 하위 조직(level1)입니다. 만족이 낮은 31곳 등 일부 이름은 한국어로 옮겼고 나머지는 원문입니다.</p></main>
+<main id="chg" class="ui" role="tabpanel" aria-labelledby="t3" hidden><p id="chs"></p><div id="chj"></div><div id="chl"></div></main>
 <div id="pop" role="tooltip" hidden></div>
 <!--CHATHTML-->
 <script>{
@@ -220,14 +225,15 @@ c.querySelectorAll('[data-s]').forEach(e=>e.classList.toggle('on',+e.dataset.s<=
 const rows=()=>{const d=$('dl');if(!d)return;const v=q.trim().toLowerCase();d.innerHTML=tbl(['부서','차이','만족','결과'],D.dep.filter(r=>!v||(r[0]+' '+r[1]+' '+r[9]).toLowerCase().includes(v)).map(r=>[`${r[1]} (${r[0]})`,f1(r[2])+'%p',f1(r[3])+'%',['','차이만 큼','놓친 곳','둘 다'][r[4]]]))};
 let shown=-1;
 $('pg').innerHTML=S.map((x,k)=>`<button data-page="${k}" class="${k&&x.g!==S[k-1].g?'gs':''}" aria-label="${k+1}. ${x.t}"></button>`).join('');
-const draw=()=>{mount($('st1'),i,s);const N=S[i];[...$('pg').children].forEach((b,k)=>{b.classList.toggle('on',k<=i);b.setAttribute('aria-current',k===i)});
+const draw=()=>{if(tab===2)return chg();mount($('st1'),i,s);const N=S[i];[...$('pg').children].forEach((b,k)=>{b.classList.toggle('on',k<=i);b.setAttribute('aria-current',k===i)});
 if(tab){mount($('st2'),i,s,1);$('nxb').hidden=i===S.length-1;if(i<S.length-1){mount($('st3'),i+1,9,1);$('nxt').textContent=S[i+1].t}
 $('pos').textContent=`${i+1} / ${S.length}장, 클릭 ${s} / ${N.n}`;document.querySelectorAll('[data-jump]').forEach(b=>b.setAttribute('aria-current',+b.dataset.jump===N.g));$('say').innerHTML=N.say.map((t,k)=>`<li class="${k===s?'now':''}">${t}</li>`).join('');
 if(shown!==i){shown=i;$('nh').textContent=N.t;$('one').textContent=N.one;$('care').textContent=N.care;$('qa').innerHTML=N.qa.map(([a,b])=>`<details><summary>${a}</summary><p>${b}</p></details>`).join('');$('ev').innerHTML=N.ev();if($('q')){$('q').value=q;$('q').oninput=e=>{q=e.target.value;rows()};rows()}}}};
 let ch=null;try{ch=new BroadcastChannel('fevs-talk');ch.onmessage=e=>{if(Number.isInteger(e.data?.i)&&S[e.data.i]){i=e.data.i;s=e.data.s|0;hide();draw()}}}catch{}
 const send=()=>{try{ch?.postMessage({i,s})}catch{}};
 const go=d=>{hide();if(d>0){if(s<S[i].n)s++;else if(i<S.length-1){i++;s=0}}else{if(s>0)s--;else if(i>0){i--;s=S[i].n}}draw();send()};
-const pick=n=>{tab=n;$('show').hidden=!!n;$('note').hidden=!n;$('t1').setAttribute('aria-selected',!n);$('t2').setAttribute('aria-selected',!!n);hide();draw()};
+/*CHANGES*/
+const pick=n=>{tab=n;['show','note','chg'].forEach((x,k)=>{$(x).hidden=k!==n;$('t'+(k+1)).setAttribute('aria-selected',k===n)});hide();draw()};
 const pop=$('pop'),hide=()=>{pop.hidden=true;document.querySelectorAll('.term.open').forEach(e=>e.classList.remove('open'))};
 const open=b=>{const [a,t]=W[b.dataset.t];pop.textContent='';const h=document.createElement('b');h.textContent=a;pop.append(h,t);const L=W[b.dataset.t][2];pop.classList.toggle('big',!!L);if(L)pop.insertAdjacentHTML('beforeend',L());b.classList.add('open');const cv=b.closest('.cv'),z=cv?cv.getBoundingClientRect().width/cv.offsetWidth:0;pop.style.fontSize=(L?Math.max(15,Math.min(22,19*z)):Math.max(16,Math.min(30,25*z)))+'px';pop.hidden=false;pop.scrollTop=0;const r=b.getBoundingClientRect(),p=pop.getBoundingClientRect();const tx=[...(b.closest('.cv,#note>.gr')||document).querySelectorAll('h2,p,b,.s,.tr,dd,dt,.nm,.num,.l,.r,.t,.hp,text,td,li,summary')].filter(e=>!e.contains(b)).map(e=>e.getBoundingClientRect()).filter(q=>q.width);
 const cx=v=>Math.max(12,Math.min(v,innerWidth-p.width-12)),cy=v=>Math.max(12,Math.min(v,innerHeight-p.height-12));
@@ -238,16 +244,17 @@ document.addEventListener('click',e=>{let t=e.target.closest('.term');const sg=e
 if(!pop.hidden&&!e.target.closest('#pop')){hide();if(e.target.closest('.stage'))return}
 const jb=e.target.closest('[data-jump],[data-page]');if(jb){hide();i=jb.dataset.page?+jb.dataset.page:S.findIndex(x=>x.g===+jb.dataset.jump);jb.blur();s=0;draw();send();return}
 const g=e.target.closest('[data-go]');if(g)return go(+g.dataset.go);if(e.target.closest('#st1,#st2'))go(1)});
-document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='Escape')return hide();if(e.key===' '&&e.target.matches('button,summary'))return;const d={ArrowRight:1,PageDown:1,' ':1,ArrowLeft:-1,PageUp:-1}[e.key];if(d){e.preventDefault();go(d)}});
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='Escape')return hide();if(tab===2)return;if(e.key===' '&&e.target.matches('button,summary'))return;const d={ArrowRight:1,PageDown:1,' ':1,ArrowLeft:-1,PageUp:-1}[e.key];if(d){e.preventDefault();go(d)}});
 $('t1').onclick=()=>{pick(0);try{history.replaceState(null,'','#present')}catch{}};$('t2').onclick=()=>{pick(1);try{history.replaceState(null,'','#notes')}catch{}};
+$('t3').onclick=()=>{pick(2);scrollTo(0,0);try{history.replaceState(null,'','#changes')}catch{}};$('chj').onclick=e=>{const b=e.target.closest('[data-ch]');if(b)$('ch'+b.dataset.ch).scrollIntoView({block:'start'})};
 $('fs').onclick=async()=>{pick(0);try{await document.documentElement.requestFullscreen()}catch{$('fs').textContent='이 창에서는 안 됨'}};
 document.addEventListener('fullscreenchange',()=>{document.body.classList.toggle('fs',!!document.fullscreenElement);draw()});
 const tick=()=>{const v=Math.floor((el+(run?Date.now()-last:0))/1000);$('tm').textContent=String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')};
 $('tgo').onclick=()=>{if(run)el+=Date.now()-last;run=!run;last=Date.now();$('tgo').textContent=run?'멈춤':'시작';tick()};$('trs').onclick=()=>{el=0;last=Date.now();i=0;s=0;tick();draw();send()};setInterval(tick,500);
-addEventListener('hashchange',()=>pick(location.hash==='#notes'?1:0));
-const ro=new ResizeObserver(draw);ro.observe($('st1'));ro.observe($('st2'));ro.observe($('st3'));
+const ht=()=>({'#notes':1,'#changes':2})[location.hash]||0;addEventListener('hashchange',()=>pick(ht()));
+const ro=new ResizeObserver(draw);ro.observe($('st1'));ro.observe($('st2'));ro.observe($('st3'));ro.observe($('chl'));
 /*CHATJS*/
-const start=d=>{if(S[d?.i]){i=d.i;s=d.s|0;el=d.el||0;q=d.q||''}pick(d?.tab??(location.hash==='#notes'?1:0));tick()};
+const start=d=>{if(S[d?.i]){i=d.i;s=d.s|0;el=d.el||0;q=d.q||''}pick(d?.tab??ht());tick()};
 try{window.claude?.hot?.snapshot?.(()=>({i,s,tab,q,el:el+(run?Date.now()-last:0)}))}catch{}
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start({});
 }</script>
