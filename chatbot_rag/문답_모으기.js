@@ -1,0 +1,5 @@
+// 채점한 질문과 답을 모은다 → 문답_모음.csv, 맞은 말투는 추가질문.json
+const fs=require('fs'),P=__dirname+'/',ask=require('./물어보기.js')(),FS=['문답.json','문답_새질문.json','문답_새질문2.json','문답_새질문3.json','문답_새질문4.json'].filter(f=>fs.existsSync(P+f));
+const hit=(e,t)=>e.split('&').every(x=>x.split('~').some(y=>t.includes(y.trim()))),c=s=>'"'+String(s).replace(/"/g,'""')+'"',rows=[],add={};let ok=0,n=0;const seen=new Set();
+for(const f of FS)for(const x of JSON.parse(fs.readFileSync(P+f,'utf8'))){if(seen.has(x.q))continue;seen.add(x.q);n++;const r=ask(x.q,false),t=r.a+' '+r.sub+' '+r.base,no=r.kind==='못 찾음'||r.kind==='없음'||r.id==='L-04',g=(x.e.includes('없음')&&no)||hit(x.e,t);ok+=g;rows.push([n,x.c,x.q,r.a,r.sub,r.base,r.id,g?'맞음':'확인 필요'].map(c).join(','));if(g&&r.kind==='짧은 답')(add[r.a]=add[r.a]||[]).push(x.q)}
+fs.writeFileSync(P+'문답_모음.csv','\ufeff번호,분류,질문,챗봇 답,3년 값,기준,근거 번호,채점\n'+rows.join('\n')+'\n');fs.writeFileSync(P+'추가질문.json',JSON.stringify(add,null,0));console.log('문답',n,'맞음',ok,'새로 익힌 말투',Object.values(add).flat().length);

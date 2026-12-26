@@ -1,0 +1,25 @@
+/* 챗봇: 링크로 열면 Claude가 자료를 읽고 답하고, 파일로 열면 찾은 자료를 그대로 보여 준다 */
+{const R=JSON.parse($('rag').textContent),D=R.data,by=new Map(D.map(d=>[d.id,d])),find=ragIndex(D),answer=ragAnswer(R.table,R.qa,D,find),log=$('cl'),inp=$('ci'),mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let ai=null,asked=false,busy=null,hist=[],lastQ='';
+const note=()=>{$('cn').textContent=ai?'Claude가 분석 자료를 읽고 답해요. 틀릴 수 있으니 근거를 확인하세요.':'분석한 숫자와 자료에서 답을 찾아 보여 줘요. 자료에 없으면 없다고 말해요.'};
+const link=async()=>{if(asked)return;asked=true;note();try{ai=await window.claude?.use?.('sample')||null}catch{ai=null}note()};
+const down=()=>{log.scrollTop=log.scrollHeight};
+const see=(t,d)=>{const k=S.findIndex(x=>x.t===d.screen);if(k<0)return;const b=mk('button','gs',`발표 ${k+1}장 보기`);b.onclick=()=>{shut();i=k;s=S[k].n;pick(0);send()};t.append(b)};
+const EX=['결론이 뭐야?','여성 만족은 몇 %야?','차이가 가장 큰 부서는?','왜 부서 비교는 2024년만 했어?'],tips=(box,a)=>{const x=mk('div','ex');for(const t of a){const b=mk('button','',t);b.type='button';b.onclick=()=>ask(t);x.append(b)}box.append(x)};
+const more=(box,r,ds,open)=>{const ok=r&&r.kind!=='못 찾음'&&r.kind!=='없음';ds=ds.filter(Boolean);if(!ok&&!ds.length)return;const t=mk('details','mo');t.open=!!open;t.append(mk('summary','','자세히'));if(ok){t.append(mk('p','ex2',r.a));if(r.sub)t.append(mk('p','',r.sub));if(r.base)t.append(mk('p','ct','기준: '+r.base))}for(const d of ds){t.append(mk('div','lb','근거 자료: '+d.title),mk('p','',d.text));if(d.caution)t.append(mk('p','ct','주의: '+d.caution));t.append(mk('p','ct','출처: '+d.source))}const sc=(ok&&r.screen)||(ds.find(d=>d.screen)||{}).screen;if(sc)see(t,{screen:sc});box.append(t)};
+const plain=(box,r,open)=>{box.textContent='';if(r.near)box.append(mk('p','ct',`‘${r.near}’라는 질문으로 이해했어요.`));box.append(mk('p','as',r.easy||r.a));if(r.kind==='못 찾음'){tips(box,r.tips&&r.tips.length?r.tips:EX);return}more(box,r,[by.get(r.id)],open)};
+const card=d=>`[${d.id}] ${d.title}\n${d.text}${d.caution?'\n주의: '+d.caution:''}`;
+const ask=async t=>{t=t.trim();if(!t||busy)return;const said=t,wide=/^\/?(자세히|상세|상세히|더 ?자세히)[^가-힣]*( ?(알려|설명|보여|말).*)?$/.test(t),soft=/^(\/?eli5|(더 )?쉽게|무슨 ?말이야|무슨 ?뜻이야|이해가? ?안).{0,12}$/i.test(t);t=t.replace(/^\/?eli5\s*/i,'');if((wide||soft||!t)&&(!t||wide||!/^\/?eli5/i.test(said)))t=lastQ;if(!t){log.querySelector('.ex')?.remove();log.append(mk('p','me',said));tips(log,EX);return}log.querySelector('.ex')?.remove();log.append(mk('p','me',said));const box=mk('div','an');log.append(box);box.append(mk('p','ct','자료를 찾고 있어요'));down();
+const r0=answer(t,true);let h=find(t,8);if(lastQ&&(!h[0]?.ok||t.length<12)){const m=new Map([...h.slice(0,4),...find(lastQ+' '+t,8)].map(x=>[x.d.id,x]));h=[...m.values()].slice(0,8)}
+if(!ai){plain(box,r0,wide);lastQ=t;box.scrollIntoView({block:'nearest'});down();const y=box.offsetTop-log.offsetTop-60;log.scrollTop=y;return}
+busy=new AbortController();$('cs').textContent='멈춤';const p=mk('p','','자료를 읽고 있어요');box.replaceChildren(p);const cut=x=>x.replace(/\n*\s*근거\s*:[^\n]*\s*$/,'').trim();
+try{const r=await ai([...hist.slice(-6),{role:'user',content:`${R.rules}\n\n${r0.kind==='못 찾음'?'':`[쉬운 답]\n${r0.easy}\n[정확한 답]\n${r0.a} ${r0.sub} ${r0.base}${r0.id?` (${r0.id})`:''}\n\n`}[자료]\n${h.map(x=>card(x.d)).join('\n\n')}\n\n[질문]\n${t}`}],{cache:false,signal:busy.signal,tools:[{name:'search',description:'분석 자료를 다시 찾는다. 위 자료로 답하기 부족할 때 핵심 낱말, 질문 번호(예: Q17), 부서나 기관 이름으로 찾는다.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},execute:({query})=>{const z=answer(String(query),false);return(z.kind==='못 찾음'?'':`[바로 찾은 값] ${z.a} ${z.sub}\n\n`)+find(String(query),5).map(x=>card(x.d)).join('\n\n')||'찾은 자료 없음'}}],onText:({text})=>{p.textContent=cut(text);down()}});
+const out=cut(r.text);p.textContent=out+(r.truncated?'\n(답이 길어 여기까지만 나왔어요)':'');const ids=(r.text.match(/근거\s*:([^\n]*)\s*$/)||[,''])[1].match(/[A-Z][A-Z0-9]*-[A-Za-z0-9_]+/g)||[];more(box,ids.includes(r0.id)||r0.kind==='숫자표'?r0:null,[...new Set(ids)].map(x=>by.get(x)).slice(0,3),wide);hist.push({role:'user',content:t},{role:'assistant',content:out})}
+catch(e){if(e?.code==='not_granted'){ai=null;note();plain(box,r0)}else if(busy.signal.aborted){p.textContent=cut(e?.text||'')||'답을 멈췄어요.'}else{const m=mk('p','ct',e?.code==='rate_limited'?'지금은 AI 답변 한도에 닿아 찾은 자료를 보여 드려요.':'AI 답변을 받지 못해 찾은 자료를 보여 드려요.');plain(box,r0);box.prepend(m)}}
+busy=null;$('cs').textContent='보내기';lastQ=t;down()};
+const shut=()=>{$('chat').hidden=true;$('cb').setAttribute('aria-expanded','false')};
+$('cb').onclick=()=>{hide();if(!$('chat').hidden){shut();return}$('chat').hidden=false;$('cb').setAttribute('aria-expanded','true');link();if(!log.childElementCount)tips(log,EX);if(innerWidth>600)inp.focus()};
+$('cx').onclick=()=>{shut();$('cb').focus()};
+$('cf').onsubmit=e=>{e.preventDefault();if(busy){busy.abort();return}const t=inp.value;inp.value='';ask(t)};
+inp.onkeydown=e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.preventDefault()};
+$('chat').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){shut();$('cb').focus()}});note()}

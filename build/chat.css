@@ -1,0 +1,14 @@
+/* 챗봇 */
+#cb{position:fixed;right:14px;bottom:74px;z-index:39;width:46px;height:46px;padding:0;border:1px solid #777;border-radius:50%;background:#111;color:#fff;cursor:pointer;display:grid;place-items:center}#cb:hover,#cb[aria-expanded=true]{background:var(--or);border-color:var(--or);color:#111}#cb svg{width:22px;height:22px;display:block}
+#chat{position:fixed;right:14px;bottom:130px;z-index:40;width:min(430px,calc(100vw - 20px));height:min(660px,calc(100dvh - 146px));display:flex;flex-direction:column;background:var(--pan);color:var(--ink);border:2px solid #111;border-radius:10px;overflow:hidden;box-shadow:0 10px 40px #0006}
+.ch{display:flex;align-items:center;background:#111;color:#fff;padding:0 6px 0 16px;min-height:52px}.ch b{flex:1;font-size:17px}.ch button{min-height:44px;min-width:44px;border:0;background:none;color:#fff;cursor:pointer;padding:0 10px}
+#cl{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}#cl p{margin:0;white-space:pre-wrap}
+.me{align-self:flex-end;max-width:86%;background:#111;color:#fff;padding:9px 14px;border-radius:10px}
+:root[data-theme=dark] .me{background:#3a3a38}@media(prefers-color-scheme:dark){.me{background:#3a3a38}}
+.an{display:grid;gap:8px}.an .tt{font-weight:750}.an .ct{color:var(--mute);font-size:15px}.an .as{font-size:18px;font-weight:650;line-height:1.5}.an .sb{font-size:15.5px;line-height:1.5}.an .lb{color:var(--mute);font-size:14px;margin-top:4px}
+.an .ex2{font-weight:650}.an details.mo{margin-top:2px}.an .mo>.lb{margin:6px 0 4px;font-weight:650}.an details{border:0;border-top:1px solid var(--line)}.an summary{min-height:44px;font-size:15px}.an details p{font-size:15px;padding:0 0 8px}.an .gs{justify-self:start;min-height:44px;border:1px solid var(--line);border-radius:8px;background:none;padding:0 14px;font-size:15px;cursor:pointer;margin:0 0 12px}
+.ex{display:grid;gap:8px;margin-top:4px}.ex button{text-align:left;min-height:46px;border:1px solid var(--line);background:none;border-radius:8px;padding:8px 14px;cursor:pointer}.ex button:hover{border-color:var(--ink)}
+#cf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}#ci{flex:1;min-height:46px;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 12px}#cf button{min-height:46px;min-width:64px;border:0;border-radius:8px;background:var(--or);color:#111;font-weight:750;cursor:pointer}
+.cn{color:var(--mute);font-size:13px;padding:0 12px 10px;margin:0;line-height:1.45}
+@media(max-width:600px){#chat{right:10px;height:calc(100dvh - 196px)}}
+.an .mo summary::after{content:" +";color:var(--mute)}.an .mo[open]>summary::after{content:" −"}
