@@ -57,7 +57,7 @@ A=pd.read_csv(W/'8_기관30곳_3개년.csv',encoding='utf-8-sig');out['ag']={}
 for k,g in A.groupby('기관'):
     g=g.set_index('연도');out['ag'][k]=dict(n=AG[k],en=g['이름'].iloc[0],sat=[r1(g.loc[y,'만족']) for y in Y],gap=[r1(g.loc[y,'격차']) for y in Y],rs=[int(g.loc[y,'만족낮은순위']) for y in Y],rg=[int(g.loc[y,'격차순위']) for y in Y])
 V=pd.read_csv(W/'7_합본_회귀_부서123곳.csv',encoding='utf-8-sig').set_index(['문항','연도','대상'])
-out['reg']={q:[[r1(V.loc[(q,y,'모두 답한 사람'),k]) for k in ('그냥비교','맞춘뒤','하한','상한')]+[r1(V.loc[(q,y,'미상 포함'),'맞춘뒤'])] for y in Y] for q in V.index.get_level_values(0).unique()}
+out['reg']={q:[[r1(V.loc[(q,y,'미상 포함'),k]) for k in ('그냥비교','맞춘뒤','하한','상한')]+[r1(V.loc[(q,y,'모두 답한 사람'),'맞춘뒤'])] for y in Y] for q in V.index.get_level_values(0).unique()}
 q9=pd.read_csv(S/'q91.csv',encoding='utf-8-sig').dropna(subset=['category']);out['tele']=[[r1(100*q9[(q9.year==y)&(q9.category==c)].w.sum()/q9[q9.year==y].w.sum()) for c in (1,2,3,4)] for y in Y]
 out['q16']=[[X.loc[f'Q16_{k}','한글 요약'],[r1(IT[f'Q16_{k}',y]) for y in Y]] for k in range(1,7)]
 out['map']={str(r['2022 원본']):k for k,r in X.iterrows() if str(r['2022 원본']).startswith('Q') and k.startswith('Q') and '_' not in k}

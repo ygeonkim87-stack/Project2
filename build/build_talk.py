@@ -15,7 +15,7 @@ cnt=[sum(d[4]==k for d in dep) for k in range(4)]; print('구분별 수 (둘다�
 ov=[dict(k=int(r.K),q=r['기준'],n=int(r['겹침']),e=round(r['우연기대'],1)) for _,r in O.iterrows()]
 c=C[C.Y=='Q72'].set_index('X'); cor=[['관리자–실무자 격차 (Q25)',round(float(c.loc['격차','r']),2)],['실무자가 느끼는 결정 영향력 (Q25)',round(float(c.loc['Q25_실무자','r']),2)],['실무자가 느끼는 성과 인정 (Q17)',round(float(c.loc['Q17','r']),2)]]
 V=pd.read_csv(W+'7_합본_회귀_부서123곳.csv'); mm=V.set_index(['문항','연도','대상'])
-regy={q:[[y]+[round(float(mm.loc[(q,y,'모두 답한 사람'),k]),1) for k in ('그냥비교','맞춘뒤','하한','상한')]+[int(mm.loc[(q,y,'모두 답한 사람'),'답변수']),round(float(mm.loc[(q,y,'미상 포함'),'맞춘뒤']),1)] for y in (2022,2023,2024)] for q in ('Q25','Q17','Q88','Q45','Q72','Q47','Q50','Q44')}
+regy={q:[[y]+[round(float(mm.loc[(q,y,'미상 포함'),k]),1) for k in ('그냥비교','맞춘뒤','하한','상한')]+[int(mm.loc[(q,y,'미상 포함'),'답변수']),round(float(mm.loc[(q,y,'모두 답한 사람'),'맞춘뒤']),1)] for y in (2022,2023,2024)] for q in ('Q25','Q17','Q88','Q45','Q72','Q47','Q50','Q44')}
 lis=[[y]+[round(float(t.loc[('Q50',y),k]),1) for k in ('실무자','관리자','격차')]+[round(float(t.loc[('Q50',y),'오즈비']),2)] for y in (2022,2023,2024)]
 D=json.dumps(dict(lis=lis,regy=regy,trend=trend,rank=rank,reg=reg,dep=dep,ov=ov,cor=cor,cnt=cnt),ensure_ascii=False,separators=(',',':'))
 print(json.dumps(rank,ensure_ascii=False)); print(json.dumps(reg,ensure_ascii=False)); print(cor)

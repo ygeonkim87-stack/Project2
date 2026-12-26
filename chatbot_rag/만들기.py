@@ -26,7 +26,7 @@ for p in sorted((B/'원고').glob('*.md')):
         add(id,t.strip(),body,meta.get('종류','결과' if id[0]=='S' and id[1]=='1' else '설명'),meta.get('단계','공통'),[int(y) for y in re.findall(r'\d{4}',meta.get('연도',''))],meta['출처'],[q.strip() for q in meta['질문'].split(' / ')],[k.strip() for k in meta['검색어'].split(',')],meta.get('화면',''),c.strip())
 hand=len(D)
 # 2) 질문별
-reg={(r['문항'],r['연도']):r for _,r in V[V['대상']=='모두 답한 사람'].iterrows()}
+reg={(r['문항'],r['연도']):r for _,r in V[V['대상']=='미상 포함'].iterrows()}
 for q,g in T.groupby('문항',sort=False):
     g=g.set_index('연도');ys=[y for y in Y if y in g.index];x=X.loc[q];n5=71 if len(ys)==3 else 0
     s=f"질문: {x['한글 요약']}. 번호는 2023~2024년 {q}, "+(f"2022년 {x['2022 원본']}이다." if len(ys)==3 else '2022년에는 묻지 않았다.')
