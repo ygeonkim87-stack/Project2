@@ -1,6 +1,6 @@
 // 사이트 비밀번호 확인. 비밀번호 자체는 여기에 적지 않고, 되돌릴 수 없게 바꾼 값만 둔다.
 // 비밀번호를 바꾸려면 Cloudflare의 project2 설정에서 SITE_PASSWORD(비밀 값)를 넣는다. 그러면 아래 값 대신 그것을 쓴다.
-const HASH = 'cb1930ff778a94aa960902498c40bf7c07e9b41a1188a46d99e673292bec4de3';
+const HASH = '615ebe12bdfe8b2fd9bc5ab5a4dd50059b1745f17c04fa4dece777b43333dffb';
 const NAME = '__Host-p2';
 const AGE = 60 * 60 * 24 * 7; // 7일
 
