@@ -4,7 +4,7 @@ let ai=null,asked=false,busy=null,hist=[],lastQ='';
 const note=()=>{$('cn').textContent=ai?'Claude가 분석 자료를 읽고 답해요. 틀릴 수 있으니 근거를 확인하세요.':'분석한 숫자와 자료에서 답을 찾아 보여 줘요. 자료에 없으면 없다고 말해요.'};
 const link=async()=>{if(asked)return;asked=true;note();try{ai=await window.claude?.use?.('sample')||null}catch{ai=null}note()};
 const down=()=>{log.scrollTop=log.scrollHeight};
-const see=(t,d)=>{const k=S.findIndex(x=>x.t===d.screen);if(k<0)return;const b=mk('button','gs',`발표 ${k+1}장 보기`);b.onclick=()=>{shut();i=k;s=S[k].n;pick(0);send()};t.append(b)};
+const see=(t,d)=>{const k=S.findIndex(x=>x.t===d.screen);if(k<0)return;const b=mk('button','gs',`발표 ${nm(k)} 보기`);b.onclick=()=>{shut();i=k;s=S[k].n;pick(0);send()};t.append(b)};
 const EX=['결론이 뭐야?','여성 만족은 몇 %야?','차이가 가장 큰 부서는?','왜 부서 비교는 2024년만 했어?'],tips=(box,a)=>{const x=mk('div','ex');for(const t of a){const b=mk('button','',t);b.type='button';b.onclick=()=>ask(t);x.append(b)}box.append(x)};
 const more=(box,r,ds,open)=>{const ok=r&&r.kind!=='못 찾음'&&r.kind!=='없음';ds=ds.filter(Boolean);if(!ok&&!ds.length)return;const t=mk('details','mo');t.open=!!open;t.append(mk('summary','','자세히'));if(ok){t.append(mk('p','ex2',r.a));if(r.sub)t.append(mk('p','',r.sub));if(r.base)t.append(mk('p','ct','기준: '+r.base))}for(const d of ds){t.append(mk('div','lb','근거 자료: '+d.title),mk('p','',d.text));if(d.caution)t.append(mk('p','ct','주의: '+d.caution));t.append(mk('p','ct','출처: '+d.source))}const sc=(ok&&r.screen)||(ds.find(d=>d.screen)||{}).screen;if(sc)see(t,{screen:sc});box.append(t)};
 const plain=(box,r,open)=>{box.textContent='';if(r.near)box.append(mk('p','ct',`‘${r.near}’라는 질문으로 이해했어요.`));box.append(mk('p','as',r.easy||r.a));if(r.kind==='못 찾음'){tips(box,r.tips&&r.tips.length?r.tips:EX);return}more(box,r,[by.get(r.id)],open)};

@@ -17,9 +17,45 @@ c=C[C.Y=='Q72'].set_index('X'); cor=[['관리자–실무자 격차 (Q25)',round
 V=pd.read_csv(W+'7_합본_회귀_부서123곳.csv'); mm=V.set_index(['문항','연도','대상'])
 regy={q:[[y]+[round(float(mm.loc[(q,y,'미상 포함'),k]),1) for k in ('그냥비교','맞춘뒤','하한','상한')]+[int(mm.loc[(q,y,'미상 포함'),'답변수']),round(float(mm.loc[(q,y,'모두 답한 사람'),'맞춘뒤']),1)] for y in (2022,2023,2024)] for q in ('Q25','Q17','Q88','Q45','Q72','Q47','Q50','Q44')}
 lis=[[y]+[round(float(t.loc[('Q50',y),k]),1) for k in ('실무자','관리자','격차')]+[round(float(t.loc[('Q50',y),'오즈비']),2)] for y in (2022,2023,2024)]
-D=json.dumps(dict(lis=lis,regy=regy,trend=trend,rank=rank,reg=reg,dep=dep,ov=ov,cor=cor,cnt=cnt),ensure_ascii=False,separators=(',',':'))
+# Step 2 숫자는 결과표에서 바로 가져온다
+U="/Volumes/WD/Ai /프로젝트 2/Step2_성과관리/결과표/";rd=lambda n:pd.read_csv(U+n+'.csv',encoding='utf-8-sig');Y=(2022,2023,2024);n1=lambda v:round(float(v)+1e-9,1);n2=lambda v:round(float(v),2)
+a=rd('1_저성과자_이후').set_index(['대상','연도']);b=rd('2_방치여부별_긍정률').set_index(['대상','문항','연도']);o=rd('9_한가지만_고른사람').set_index(['답','연도']);x=rd('4_내인정x조직인정').set_index(['대상','나는인정','조직은구별','연도']);v=rd('5_회귀').set_index(['문항','모형','연도']);h6=rd('6_부서123곳_실무자');pk=rd('10_고르기_비교')
+two=lambda g,q,y:[n1(b.loc[(g,q,y),k]) for k in('방치','방치아님','차이')]
+t6=set(h6.nlargest(31,'방치').level1);nm6={r[0]:r[1] for r in dep};gp=lambda g,y:n1(100*x.loc[(g,1,0,y),'비중']/(x.loc[(g,1,0,y),'비중']+x.loc[(g,1,1,y),'비중']))
+KM=pd.read_csv('/Volumes/WD/Ai /프로젝트 2/챗봇_RAG/부서_한글이름.csv',dtype=str,encoding='utf-8-sig').set_index('코드')['한글이름']
+M1='인적사항·직급·조직';WHO3=('전체','실무자','관리자');ON=['남아서 나아졌다','저성과자가 없다','내보냈다','스스로 떠났다','남아서 그대로다'];CR=[(1,1,'둘 다 그렇다'),(1,0,'내 인정만'),(0,1,'조직의 인정만'),(0,0,'둘 다 아니다')]
+s2=dict(q16={k:[n1(a.loc[('전체',y),c]) for y in Y] for k,c in dict(stay='방치_모름제외',none='없음',better='나아짐',removed='내보냄',left='스스로떠남').items()},
+ q16g=[[g+' ('+l+')',[n1(a.loc[(g,y),c]) for y in Y]] for g in WHO3 for l,c in(('모름 제외','방치_모름제외'),('모름 포함','방치_모름포함'))]+[[g+' (모름 비율)',[n1(a.loc[(g,y),'모름']) for y in Y]] for g in WHO3],
+ two={q:[[y]+two('전체',q,y) for y in Y] for q in('Q17','Q45','Q69','Q72','Q88','Q52','Q47')},twog=[[g]+two(g,'Q17',2024) for g in WHO3],
+ one={k:[n1(o.loc[(k,y),'Q17']) for y in Y] for k in ON},oneT=[[k,int(o.loc[(k,2024),'n'])]+[n1(o.loc[(k,2024),q]) for q in('Q17','Q45','Q69','Q72')] for k in ON+['그대로와 다른 답을 함께 고름']],
+ reg={q:[[y,n1(-v.loc[(q,M1,y),'그냥']),n1(-v.loc[(q,M1,y),'맞춘뒤']),n1(-v.loc[(q,M1,y),'상한']),n1(-v.loc[(q,M1,y),'하한']),n1(-v.loc[(q,'+상사 신뢰',y),'맞춘뒤']),int(v.loc[(q,M1,y),'n'])] for y in Y] for q in('Q17','Q45','Q69','Q72','Q88')},
+ gap3=[gp('전체',y) for y in Y],gapg=[[g,[gp(g,y) for y in Y]] for g in WHO3],cross=[[n1(x.loc[('전체',i,j,y),'Q72']) for y in Y] for i,j,_ in CR],crossT=[[n]+[n1(x.loc[('전체',i,j,2024),k]) for k in('비중','Q72','Q88','Q45','방치')] for i,j,n in CR],
+ dep=[[r.level1,KM[r.level1],n1(r.방치),n1(r.Q72),(1 if r.level1 in t6 else 0)+(2 if r.level1 in s31 else 0),n1(r.모름),n1(r.Q17)] for r in h6.itertuples()],pick=[[f'{r.단위} ({r.고른수}곳씩)',int(r.겹침),n1(r.우연)] for r in pk.itertuples()])
+q11=rd('11_동료의답_회귀');pg=rd('12_동료의답_네묶음');sn=rd('13_숨은원인').set_index('연도');st=rd('14_부서_안정성');cg=pd.read_csv(U+'16_기관30곳_변화.csv',encoding='utf-8-sig',keep_default_na=False);c18=rd('18_변화_요약').iloc[0]
+AGN={'AF': '공군', 'AG': '농무부', 'AM': '국제개발처', 'AR': '육군', 'CM': '상무부', 'CU': '신용협동조합감독청', 'DD': '국방부 직할기관', 'DJ': '법무부', 'DL': '노동부', 'DN': '에너지부', 'DR': '연방에너지규제위원회', 'ED': '교육부', 'EE': '고용기회평등위원회', 'EP': '환경보호청', 'FT': '연방거래위원회', 'GS': '연방조달청', 'HE': '보건복지부', 'HS': '국토안보부', 'HU': '주택도시개발부', 'IN': '내무부', 'NF': '국립과학재단', 'NQ': '국립문서기록관리청', 'NU': '원자력규제위원회', 'NV': '해군', 'OM': '인사관리처', 'SB': '중소기업청', 'ST': '국무부', 'SZ': '사회보장청', 'TD': '교통부', 'TR': '재무부'}
+def pv(q):
+    t=q11[(q11.문항==q)&(q11.대상=='그대로를 고르지 않은 사람')].set_index('비교');a,b=t.loc['부서끼리'],t.loc['같은 기관 안의 부서끼리'];return [n1(-a.동료10p당),n1(-a.상한),n1(-a.하한),n1(-b.동료10p당)]
+s2.update(peer=[[r.묶음+f' ({r.최소:.0f}~{r.최대:.0f}%)',n1(r.Q17),n1(r.Q45),n1(r.Q72),int(r.n)] for r in pg.itertuples()],pr={q:pv(q) for q in('Q17','Q45','Q69','Q72','Q88')},
+ sens=[[n1(abs(sn.loc[y,k])) for y in Y] for k in('그냥맞춘값','1배','2배','3배')],rv=[n1(sn.loc[y,'필요한힘']) for y in Y],
+ st=[[KM[r.level1],n1(r.그대로),n1(r.만족),[n1(r.그대로_하한),n1(r.그대로_상한)],[n1(r.만족_하한),n1(r.만족_상한)],n1(r.든비율)] for r in st.itertuples()],
+ chg=[[AGN[r.agency],n1(r.그대로변화) if r.그대로변화>0 else -n1(-r.그대로변화),n1(r.만족변화) if r.만족변화>0 else -n1(-r.만족변화),n1(r.그대로22),n1(r.그대로24),n1(r.만족22),n1(r.만족24)] for r in cg.itertuples()],
+ ch3=[(lambda v:n1(v) if v>0 else -n1(-v))(cg.만족변화.iloc[i:i+10].median()) for i in(0,10,20)])
+R1=lambda v:n1(abs(float(v)));f20={y:rd(f'20_같은응답자_회귀_{y}').query("모형=='missing'").set_index('문항') for y in Y};d23=rd('23_성과인정_답의_분포').set_index(['집단','연도']);h25=rd('25_동료가_어떻게_됐나_5개질문');t28=rd('28_의사결정나무').query('깊이==2').set_index(['노드','자료']);f19=rd('19_내인정_만족자_2024').set_index(['내인정','집단']);m26=rd('26_모델비교_2024평가').set_index('모델');c27=rd('27_표준화계수').set_index('자료');r29=rd('29_부서고르기_ROC').set_index('신호')
+s2.update(lk=[[g,[[y]+[n1(d23.loc[(g,y),k]) for k in('아니다','보통','그렇다')] for y in Y]] for g in('다른 답','그대로')],h5=[[[r.집단,[n1(getattr(r,q)) for q in('Q17','Q45','Q69','Q72','Q88')]] for r in h25[h25.연도==y].itertuples()] for y in Y],
+ fr=[[n,[[R1(f20[y].loc[q,'차이']),R1(f20[y].loc[q,'상한']),R1(f20[y].loc[q,'하한'])] for y in Y]] for n,q in(('성과 인정','Q17'),('공정성','Q45'),('내가 받는 인정','Q69'),('조직 만족','Q72'),('애착','Q88'))],dd=[R1(f20[y].loc['Q17-Q69','차이']) for y in Y],
+ rr=[[int(r.연도),n1(r.그대로),n1(r.다른답),n1(r.배수),n1(r.하한),n1(r.상한)] for r in rd('24_부서를_낮게_본_비율_배수').itertuples()],fo=[[k,n1(f19.loc[(k,'그대로'),'아니다']),n1(f19.loc[(k,'다른 답'),'아니다'])] for k in('4점','5점')],
+ tr=[[n1(t28.loc[(i,str(y)),'만족']) for y in Y]+[n1(t28.loc[(i,'2024'),'비중'])] for i in range(7)],cf=[[n,[n2(c27.loc[str(y),k]) for y in Y]] for n,k in(('내가 받는 인정','Q69'),('공정성','Q45'),('우리 부서의 인정','Q17'),('‘그대로’라고 답함','그대로'))],
+ md=[[n,n2(m26.loc[k,'AUC'])] for n,k in(('로지스틱 회귀','로지스틱 회귀'),('의사결정나무 (깊이 2)','의사결정나무 깊이 2'),('랜덤포레스트','랜덤포레스트 300그루'))],mt=[[k,round(float(r.AUC),3)]+[n1(100*r[c]) for c in('정밀도','재현율','F1','정확도')] for k,r in m26.iterrows()],
+ rc=[[n,int(r29.loc[k,'찾은곳']),n2(r29.loc[k,'AUC'])] for n,k in(('직급 차이','직급차이'),('‘그대로’','그대로'),('성과 인정','성과인정'))],roc=json.load(open(U+'29_부서고르기_ROC곡선.json')))
+py={y:rd(f'30_급여와인정_{y}').set_index(['급여만족','성과인정']) for y in Y};pr={y:rd(f'31_급여와인정_회귀_{y}').set_index(['결과','비교']) for y in Y};c32=rd('32_급여를_넣은_표준화계수').set_index('연도')
+s2.update(pay=[[[n1(py[y].loc[(a,b),'조직만족']) for b in('낮음','높음')] for a in('높음','낮음')] for y in Y],payT=[[a,b,n1(py[2024].loc[(a,b),'비중']),n1(py[2024].loc[(a,b),'조직만족']),n1(py[2024].loc[(a,b),'애착']),int(py[2024].loc[(a,b),'n'])] for a in('높음','보통','낮음') for b in('높음','보통','낮음')],
+ payR=[[k,[[n1(pr[y].loc[('Q72',n),c]) for c in('차이','하한','상한')] for y in Y]] for k,n in(('인정','성과 인정 높음-낮음'),('급여','급여 만족 높음-낮음'))],cf5=[[n,[n2(c32.loc[y,k]) for y in Y]] for n,k in(('내가 받는 인정','Q69'),('공정성','Q45'),('급여 만족','Q71'),('우리 부서의 인정','Q17'),('‘그대로다’라고 답함','그대로'))])
+ad={y:pd.read_csv('/Volumes/WD/Ai /프로젝트 2/Step2_성과관리/결과표/33_조건추가_%d.csv'%y,encoding='utf-8-sig').set_index(['질문','모델']) for y in Y}
+s2['adj']=[[n,[[n1(-ad[y].loc[(q,m),'차이']) for m in('기본','조건을 모두 추가, 빈칸 포함')] for y in Y]] for n,q in(('성과 인정','Q17'),('공정성','Q45'),('조직 만족','Q72'),('내가 받는 인정','Q69'),('애착','Q88'))]
+print('Step2',{k:s2[k] for k in('q16','gap3','cross','one')},[-v.loc[('Q17',M1,y),'맞춘뒤']/-v.loc[('Q17',M1,y),'그냥'] for y in Y],{q:s2['two'][q] for q in('Q45','Q69','Q72','Q88')},s2['gapg'],s2['reg']['Q17'],sum(r[4]==3 for r in s2['dep']))
+D=json.dumps(dict(s2=s2,lis=lis,regy=regy,trend=trend,rank=rank,reg=reg,dep=dep,ov=ov,cor=cor,cnt=cnt),ensure_ascii=False,separators=(',',':'))
 print(json.dumps(rank,ensure_ascii=False)); print(json.dumps(reg,ensure_ascii=False)); print(cor)
-h=open('talk_tpl.html').read(); assert h.count('/*STEP0*/')==1; h=h.replace('/*STEP0*/',open('block0.js').read()); assert h.count('/*CHANGES*/')==1; h=h.replace('/*CHANGES*/',open('changes.js').read()); assert h.count('/*DATA*/')==1
+h=open('talk_tpl.html').read(); assert h.count('/*STEP0*/')==1; h=h.replace('/*STEP0*/',open('block0.js').read()); assert h.count('/*STEP2*/')==1; h=h.replace('/*STEP2*/',open('block2.js').read()); assert h.count('/*CHANGES*/')==1; h=h.replace('/*CHANGES*/',open('changes.js').read()); assert h.count('/*DATA*/')==1
 h=h.replace('/*DATA*/','const D='+D+';')
 # 챗봇: 챗봇_RAG 폴더의 최신 자료를 발표 파일 안에 넣는다
 import re
