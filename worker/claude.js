@@ -18,19 +18,19 @@ export class Counter {
     return new Response('ok');
   }
 }
-// 열쇠가 없거나, 횟수를 셀 수 없거나, 한도를 넘으면 쓰지 않는다
-export const allowed = async (env, who) => {
-  if (!env.ANTHROPIC_API_KEY || !env.COUNTER) return false;
-  try { return (await (await env.COUNTER.get(env.COUNTER.idFromName('all')).fetch('https://counter/', { method: 'POST', body: String(who || '-') })).text()) === 'ok'; } catch { return false; }
+// 열쇠가 없거나, 횟수를 셀 수 없거나, 한도를 넘으면 쓰지 않는다. 쓸 수 있으면 빈 글, 아니면 이유를 준다(열쇠 값은 절대 내보내지 않는다)
+export const blocked = async (env, who) => {
+  if (!env.ANTHROPIC_API_KEY) return '열쇠 없음'; if (!env.COUNTER) return '횟수 세는 곳 없음';
+  try { return (await (await env.COUNTER.get(env.COUNTER.idFromName('all')).fetch('https://counter/', { method: 'POST', body: String(who || '-') })).text()) === 'ok' ? '' : '사용 한도'; } catch { return '횟수 세기 오류'; }
 };
 export const ask = async (env, system, content, ms) => {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', signal: AbortSignal.timeout(ms),
-    headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    headers: { 'content-type': 'application/json', 'x-api-key': String(env.ANTHROPIC_API_KEY).trim(), 'anthropic-version': '2023-06-01' },
     // 빨리 답하도록 생각은 짧게 한다. 생각한 글도 max_tokens에 들어가므로 넉넉히 둔다
     body: JSON.stringify({ model: CLAUDE, max_tokens: 2500, system, output_config: { effort: 'low' }, messages: [{ role: 'user', content }] }),
   });
-  if (!r.ok) throw new Error('claude ' + r.status);
+  if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error('claude ' + r.status + (/credit balance/i.test(e?.error?.message || '') ? ' 잔액 부족' : ' ' + String(e?.error?.type || '').replace(/[^a-z_]/g, ''))); }
   const j = await r.json();
   if (j.stop_reason !== 'end_turn') throw new Error('claude ' + j.stop_reason);
   return { text: j.content.filter((b) => b.type === 'text').map((b) => b.text).join(''), use: [j.usage?.input_tokens || 0, j.usage?.output_tokens || 0] };
