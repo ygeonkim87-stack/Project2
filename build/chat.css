@@ -1,14 +1,16 @@
-/* 챗봇 */
-#cb{position:fixed;right:14px;bottom:74px;z-index:39;width:46px;height:46px;padding:0;border:1px solid #777;border-radius:50%;background:#111;color:#fff;cursor:pointer;display:grid;place-items:center}#cb:hover,#cb[aria-expanded=true]{background:var(--or);border-color:var(--or);color:#111}#cb svg{width:22px;height:22px;display:block}
-#chat{position:fixed;right:14px;bottom:130px;z-index:40;width:min(430px,calc(100vw - 20px));height:min(660px,calc(100dvh - 146px));display:flex;flex-direction:column;background:var(--pan);color:var(--ink);border:2px solid #111;border-radius:10px;overflow:hidden;box-shadow:0 10px 40px #0006}
-.ch{display:flex;align-items:center;background:#111;color:#fff;padding:0 6px 0 16px;min-height:52px}.ch b{flex:1;font-size:17px}.ch button{min-height:44px;min-width:44px;border:0;background:none;color:#fff;cursor:pointer;padding:0 10px}
-#cl{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}#cl p{margin:0;white-space:pre-wrap}
-.me{align-self:flex-end;max-width:86%;background:#111;color:#fff;padding:9px 14px;border-radius:10px}
-:root[data-theme=dark] .me{background:#3a3a38}@media(prefers-color-scheme:dark){.me{background:#3a3a38}}
-.an{display:grid;gap:8px}.an .tt{font-weight:750}.an .ct{color:var(--mute);font-size:15px}.an .as{font-size:18px;font-weight:650;line-height:1.5}.an .sb{font-size:15.5px;line-height:1.5}.an .lb{color:var(--mute);font-size:14px;margin-top:4px}
-.an .ex2{font-weight:650}.an details.mo{margin-top:2px}.an .mo>.lb{margin:6px 0 4px;font-weight:650}.an details{border:0;border-top:1px solid var(--line)}.an summary{min-height:44px;font-size:15px}.an details p{font-size:15px;padding:0 0 8px}.an .gs{justify-self:start;min-height:44px;border:1px solid var(--line);border-radius:8px;background:none;padding:0 14px;font-size:15px;cursor:pointer;margin:0 0 12px}
-.ex{display:grid;gap:8px;margin-top:4px}.ex button{text-align:left;min-height:46px;border:1px solid var(--line);background:none;border-radius:8px;padding:8px 14px;cursor:pointer}.ex button:hover{border-color:var(--ink)}
-#cf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}#ci{flex:1;min-height:46px;font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 12px}#cf button{min-height:46px;min-width:64px;border:0;border-radius:8px;background:var(--or);color:#111;font-weight:750;cursor:pointer}
-.cn{color:var(--mute);font-size:13px;padding:0 12px 10px;margin:0;line-height:1.45}
-@media(max-width:600px){#chat{right:10px;height:calc(100dvh - 196px)}}
-.an .mo summary::after{content:" +";color:var(--mute)}.an .mo[open]>summary::after{content:" −"}
+/* 챗봇: 질문칸은 위쪽 가운데, 답은 오른쪽. 답이 열리면 발표 화면이 왼쪽으로 줄어 숫자를 가리지 않는다 */
+#cq{flex:1;display:flex;align-items:center;max-width:680px;height:44px;margin:0 auto;background:#fff;color:#111;border:2px solid var(--or);border-radius:8px;overflow:hidden}
+#cq svg{flex:none;width:22px;height:22px;margin:0 2px 0 12px;color:#111}#ci{flex:1;height:100%;border:0;background:none;color:#111;font-size:17px;padding:0 10px;outline:0}#ci::placeholder{color:#5c5c5a;opacity:1}
+#cq:focus-within{outline:3px solid #fff;outline-offset:1px}#cs{flex:none;height:100%;min-width:76px;border:0;background:var(--or);color:#111;font-weight:750;cursor:pointer}
+.top [role=tab],.top .fs{flex:none}
+#chat{position:fixed;right:0;top:56px;bottom:0;z-index:30;width:430px;display:flex;flex-direction:column;background:var(--pan);color:var(--ink);border-left:2px solid #111}#chat[hidden]{display:none}
+body.cho #show,body.cho #note,body.cho #chg{margin-right:430px}body.fs #chat{display:none}body.fs #show{margin-right:0!important}
+.ch{display:flex;align-items:center;padding:6px 8px 0 24px}.ch b{flex:1;font-size:16px;color:var(--mute);font-weight:600}.ch button{min-height:44px;min-width:56px;border:0;background:none;cursor:pointer;color:var(--ink)}
+#cl{flex:1;overflow:auto;padding:4px 24px 24px;overscroll-behavior:contain}#cl p{margin:0;white-space:pre-wrap}
+.qa1{padding:18px 0 26px;border-bottom:1px solid var(--line)}.qa1:last-child{border:0;min-height:100%}
+.qa1 .me{font-size:16px;color:var(--mute);margin-bottom:12px!important}.an .as{font-size:23px;font-weight:780;line-height:1.38;letter-spacing:-.02em}.an .sb{font-size:17.5px;line-height:1.62;margin-top:10px!important}.an .ct{color:var(--mute);font-size:15px;line-height:1.5;margin-top:12px!important}
+.cb1{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:center;margin-top:18px}.cb1 span{font-size:15.5px;max-width:148px;line-height:1.3}.cb1 i{display:block;height:20px;background:var(--ink);min-width:2px}.cb1 i.o{background:var(--or)}.cb1 b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.an .sl{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:16px;font-size:15px;color:var(--mute)}.sl button{min-height:44px;border:0;background:none;padding:0;color:var(--term);text-decoration:underline;text-underline-offset:.2em;cursor:pointer;font-size:16px;text-align:left}
+.an details{border:0;border-top:1px solid var(--line);margin-top:10px}.an summary{min-height:44px;font-size:15.5px;list-style:none;display:flex;align-items:center;cursor:pointer}.an summary::-webkit-details-marker{display:none}.an summary::after{content:"+";margin-left:6px;color:var(--mute)}.an details[open]>summary::after{content:"−"}.an details p{font-size:15.5px;line-height:1.6;padding:0 0 10px}.an details b{display:block;font-size:15.5px;margin-top:4px}
+.ex{display:grid;margin-top:12px}.ex button{text-align:left;min-height:46px;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;cursor:pointer;font-size:17px;color:var(--term)}.ex button:hover{text-decoration:underline}
+.cn{color:var(--mute);font-size:13.5px;padding:10px 24px 14px;margin:0;line-height:1.45;border-top:1px solid var(--line)}

@@ -1,0 +1,60 @@
+// 사이트 챗봇의 AI 답변. 비밀번호를 통과한 사람만 쓸 수 있다(index.js가 먼저 확인한다).
+// 순서: 뜻으로 장 찾기 → 근거만 주고 답 쓰게 하기 → 숫자가 근거에 있는지 검사 → 틀리면 한 번 더 → 그래도 틀리면 화면이 준비된 답을 보여 준다.
+import DATA from './chat_data.json';
+import chatKit from './kit.js';
+const K = chatKit(DATA);
+export const WRITER = '@cf/google/gemma-4-26b-a4b-it';
+export const FINDER = '@cf/baai/bge-m3';
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
+const clean = (s, n) => String(s ?? '').normalize('NFC').replace(/[\u0000-\u001f[\]]/g, ' ').trim().slice(0, n);
+
+// 장마다 뜻을 숫자로 바꿔 둔 파일(public/vec.json). 없으면 화면이 보낸 후보 장만 쓴다.
+let vec = null, tried = false;
+const load = async (env, url) => {
+  if (tried) return vec;
+  tried = true;
+  try { const r = await env.ASSETS.fetch(new URL('/vec.json', url)); if (r.ok && /json/.test(r.headers.get('content-type') || '')) vec = await r.json(); } catch {}
+  return vec;
+};
+const embed = async (env, text) => (await env.AI.run(FINDER, { text })).data;
+const nearest = (v, q, n) => v.map(({ s, v: a }) => { let d = 0, x = 0, y = 0; for (let i = 0; i < a.length; i++) { d += a[i] * q[i]; x += a[i] * a[i]; y += q[i] * q[i]; } return { s, c: d / Math.sqrt(x * y || 1) }; }).sort((a, b) => b.c - a.c).slice(0, n);
+const write = async (env, content) => {
+  const base = { messages: [{ role: 'system', content: K.RULE }, { role: 'user', content }], max_completion_tokens: 500, temperature: 0.2 };
+  const r = await env.AI.run(WRITER, { ...base, chat_template_kwargs: { enable_thinking: false } });
+  return r?.choices?.[0]?.message?.content ?? r?.response ?? '';
+};
+
+export async function chat(request, env) {
+  if (!env.AI) return json({ ok: false, why: 'AI 연결 없음' });
+  const site = request.headers.get('sec-fetch-site');
+  if (site && site !== 'same-origin') return json({ ok: false }, 403);
+  let b; try { const t = await request.text(); if (t.length > 6000) return json({ ok: false }, 413); b = JSON.parse(t); } catch { return json({ ok: false }, 400); }
+  const q = clean(b?.q, 300); if (!q) return json({ ok: false }, 400);
+  const has = (s) => typeof s === 'string' && (K.doc.has(s) || K.card.has(s));
+  const slide = has(b.slide) ? b.slide : null;
+  const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-5).map((x) => ({ q: clean(x?.q, 300), a: clean(x?.a, 300) }));
+  let ids = (Array.isArray(b.ids) ? b.ids : []).filter(has).slice(0, 6);
+  try {
+    const v = await load(env, request.url);
+    if (v) { const [e] = await embed(env, [hist.length && q.length < 14 ? hist.at(-1).q + ' ' + q : q]); ids = [...new Set([ids[0], ...nearest(v, e, 3).map((x) => x.s), ...ids.slice(1)].filter(Boolean))].slice(0, 6); }
+  } catch {}
+  if (!ids.length) return json({ ok: false, why: '근거 없음' });
+  const ev = K.evText(ids, '');
+  let extra = '';
+  try {
+    for (let n = 0; n < 2; n++) {
+      const a = K.parse(await write(env, K.prompt(q, ev, slide, hist) + extra), ev);
+      if (!a.bad) { delete a.card; return json({ ok: true, ans: a }); }
+      extra = `\n\n앞의 답은 근거와 맞지 않는 부분(${a.bad})이 있어 쓸 수 없었다. 근거에 적힌 숫자만 그대로 써서 다시 답한다.`;
+    }
+  } catch { return json({ ok: false, why: 'AI 한도 또는 연결 문제' }); }
+  return json({ ok: false, why: '숫자 검사에서 걸림' });
+}
+// 뜻 찾기 파일을 한 번 만든다. 화면에서 /api/vec?from=0 부터 불러 public/vec.json으로 저장한다.
+export async function vectors(request, env) {
+  if (!env.AI) return json({ ok: false });
+  const from = Math.max(0, +new URL(request.url).searchParams.get('from') || 0), t = K.vecText().slice(from, from + 12);
+  if (!t.length) return json([]);
+  const e = await embed(env, t.map((x) => x.t));
+  return json(t.map((x, i) => ({ s: x.s, v: e[i].map((n) => +n.toFixed(4)) })));
+}
