@@ -149,7 +149,14 @@ function chatEngine(R,legacy,sense){
     r=trend(r,full);if(ty.f.length)r={...r,typo:ty.f.map(([a,b])=>`‘${a}’`+((a.charCodeAt(a.length-1)-0xac00)%28?'을':'를')+` ‘${b}’`+((b.charCodeAt(b.length-1)-0xac00)%28&&(b.charCodeAt(b.length-1)-0xac00)%28!==8?'으로':'로')+' 읽었어요.').join(' ')};
     if(r.kind!=='none'||!mem.length){if(!r.ask)mem.push({q,full,r,org:orgIn(full),said:orgIn(full)||orgIn(r.h)});if(mem.length>KEEP)mem.shift()}return r};
   // AI가 완성한 문장으로 답을 찾는다. 완성된 문장이라 앞 대화로 다시 채우지 않고, 찾은 뒤에만 대화 기억에 넣는다
-  const solve=(q,full,slide)=>{const keep=mem,kl=last;mem=[];last=null;legacy.back(null);let r;try{r=route(full,slide)}finally{const m=mem[0];mem=keep;if(m&&r&&r.kind!=='none'){m.q=q;m.full=full;mem.push(m);if(mem.length>KEEP)mem.shift()}else last=kl}return r};
+  const JUDGE=/원인|때문|중요|맞아|맞는|될까|되나|해도 ?돼|안 ?돼|봐도|골라|고르면|괜찮/;
+  // '3년 동안 인정은 좋아졌어?'처럼 한 점수의 변화를 물으면 숫자표에서 세 해 값을 바로 준다
+  const grow=q=>{if(!/좋아|나빠|나아|올랐|올라|내렸|떨어|늘었|줄었|변했|변화|바뀌|추이/.test(q)||/왜|이유|원인|때문|부서|기관|남성|여성|남자|여자|관리자|실무자|세 |나이|근속|동료|급여|차이/.test(q)||!/3년|세 해|해마다|동안|2022/.test(q))return null;const m=[...new Set((q.match(/성과 ?인정|인정|발언권|공정성/g)||[]).map(x=>/인정/.test(x)?'성과 인정':x))];if(m.length!==1||/만족/.test(q))return null;
+    const t=(legacy(m[0]+' 3년 추이',true).a||'').match(/2022년 ([\d.]+)% → 2023년 ([\d.]+)% → 2024년 ([\d.]+)%/);if(!t)return null;const v=t.slice(1).map(Number),up=v[0]<v[1]&&v[1]<v[2],dn=v[0]>v[1]&&v[1]>v[2],w=m[0]+((m[0].charCodeAt(m[0].length-1)-0xac00)%28?'은':'는');
+    const r={...out('num',{h:up?`네, ${w} 3년 동안 해마다 올랐어요.`:dn?`${w} 3년 동안 해마다 내려갔어요.`:`${w} 3년 동안 오르내렸어요.`,d:`2022년 ${t[1]}% → 2023년 ${t[2]}% → 2024년 ${t[3]}%예요.`,b:v.map((x,i)=>[2022+i+'년',x,i===2?1:0,t[i+1]]),u:'%',s:null}),sure:true};mem.push({q,full:q,r});return r};
+  const solve=(q,full,slide)=>{const keep=mem,kl=last;mem=[];last=null;legacy.back(null);let r;try{r=grow(full)||route(full,slide);
+      // 판단을 묻거나 준비된 질문과 똑같지 않으면, 준비된 답을 바로 내보내지 않고 근거로만 써서 AI가 질문에 맞게 답한다
+      if(r.sure&&r.kind==='card'&&!r.here&&((r.score||0)<.92||JUDGE.test(full)))r={...r,sure:false}}finally{const m=mem[0];mem=keep;if(m&&r&&r.kind!=='none'){m.q=q;m.full=full;mem.push(m);if(mem.length>KEEP)mem.shift()}else last=kl}return r};
   const snap=()=>[mem.slice(),last,legacy.keep()],back=s=>{mem=s[0];last=s[1];legacy.back(s[2])};
   // 무슨 뜻인지 애매하면 앞의 답을 되풀이하지 않고 되묻는다. 사이트에서는 AI가 앞 대화와 함께 먼저 읽는다
   const askBack=(q,m)=>{const me=(m.full.match(METRIC)||[])[0],t=m.r.count?['그중 남성은 몇 명이야?','2022년은 몇 명이야?','응답률은?']:m.r.gc?[`${gn(m.r.gc.g)} 만족은 몇 %야?`,'2022년은?','나머지는?']:m.r.kind==='num'&&me?[`남성 ${me}은?`,`2022년 ${me}은?`,'확실해?']:m.r.card?[...m.r.card.q.filter(x=>x!==m.full).slice(0,2),'근거는?']:TIPS;return out('none',{h:`‘${q.replace(/[?.! ]+$/,'')}’만으로는 무엇을 묻는지 모르겠어요.`,d:`방금 이야기한 ‘${m.full.replace(/[?.! ]+$/,'')}’에 이어서 묻는 건가요? 이런 뜻이면 눌러 주세요.`,tips:t,ask:true,sure:false})};

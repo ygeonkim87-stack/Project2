@@ -65,7 +65,7 @@ export async function chat(request, env) {
   let extra = '';
   try {
     for (let n = 0; n < 2; n++) {
-      const a = K.parse(await w.run(K.prompt(q, ev, slide, hist) + extra, K.RULE, 500, 0.2, 9000), ev);
+      const a = K.parse(await w.run(K.prompt(q, ev, slide, hist) + extra, K.RULE, 500, 0.2, 12000), ev);
       if (!a.bad) { delete a.card; return json({ ok: true, ans: a, ...w.log }); }
       extra = `\n\n앞의 답은 근거와 맞지 않는 부분(${a.bad})이 있어 쓸 수 없었다. 근거에 적힌 숫자만 그대로 써서 다시 답한다.`;
     }
