@@ -156,7 +156,7 @@ function chatEngine(R,legacy,sense){
     const r={...out('num',{h:up?`네, ${w} 3년 동안 해마다 올랐어요.`:dn?`${w} 3년 동안 해마다 내려갔어요.`:`${w} 3년 동안 오르내렸어요.`,d:`2022년 ${t[1]}% → 2023년 ${t[2]}% → 2024년 ${t[3]}%예요.`,b:v.map((x,i)=>[2022+i+'년',x,i===2?1:0,t[i+1]]),u:'%',s:null}),sure:true};mem.push({q,full:q,r});return r};
   const solve=(q,full,slide)=>{const keep=mem,kl=last;mem=[];last=null;legacy.back(null);let r;try{r=grow(full)||route(full,slide);
       // 판단을 묻거나 준비된 질문과 똑같지 않으면, 준비된 답을 바로 내보내지 않고 근거로만 써서 AI가 질문에 맞게 답한다
-      if(r.sure&&r.kind==='card'&&!r.here&&((r.score||0)<.92||JUDGE.test(full)))r={...r,sure:false}}finally{const m=mem[0];mem=keep;if(m&&r&&r.kind!=='none'){m.q=q;m.full=full;mem.push(m);if(mem.length>KEEP)mem.shift()}else last=kl}return r};
+      if(r.sure&&r.kind==='card'&&!r.here&&!r.step&&((r.score||0)<.92||JUDGE.test(full)))r={...r,sure:false}}finally{const m=mem[0];mem=keep;if(m&&r&&r.kind!=='none'){m.q=q;m.full=full;mem.push(m);if(mem.length>KEEP)mem.shift()}else last=kl}return r};
   const snap=()=>[mem.slice(),last,legacy.keep()],back=s=>{mem=s[0];last=s[1];legacy.back(s[2])};
   // 무슨 뜻인지 애매하면 앞의 답을 되풀이하지 않고 되묻는다. 사이트에서는 AI가 앞 대화와 함께 먼저 읽는다
   const askBack=(q,m)=>{const me=(m.full.match(METRIC)||[])[0],t=m.r.count?['그중 남성은 몇 명이야?','2022년은 몇 명이야?','응답률은?']:m.r.gc?[`${gn(m.r.gc.g)} 만족은 몇 %야?`,'2022년은?','나머지는?']:m.r.kind==='num'&&me?[`남성 ${me}은?`,`2022년 ${me}은?`,'확실해?']:m.r.card?[...m.r.card.q.filter(x=>x!==m.full).slice(0,2),'근거는?']:TIPS;return out('none',{h:`‘${q.replace(/[?.! ]+$/,'')}’만으로는 무엇을 묻는지 모르겠어요.`,d:`방금 이야기한 ‘${m.full.replace(/[?.! ]+$/,'')}’에 이어서 묻는 건가요? 이런 뜻이면 눌러 주세요.`,tips:t,ask:true,sure:false})};
@@ -164,6 +164,9 @@ function chatEngine(R,legacy,sense){
   const trend=(r,full)=>{if(r.kind!=='num'||r.count||r.gc||r.again||yearOf(full)||/→/.test(r.h+r.d)||!/2024년/.test(r.h)||/곳|부서|기관|가장|제일|차이|순위/.test(full)||orgIn(full))return r;const k=legacy.keep();let t='';try{const hm=(r.h.match(/^2024년 (?:에 )?(.+?)(?:은|는) /)||[])[1],x=legacy((hm&&METRIC.test(hm)?hm.replace(/ 전체$/,''):full.replace(/[?.! ]+$/,''))+' 3년 추이',true);if(x&&/→/.test(x.a)&&x.a.includes('2024년'))t=yo(x.a).split(/(?<=요\.)\s+/)[0]}catch{}legacy.back(k);return t?{...r,d:(r.d+' '+t).trim()}:r};
   // ‘남성과 여성의 만족 차이’에서 ‘성과’, ‘성과 … 차이’로 잘못 읽지 않게 조사 ‘과’를 떼어 둔다
   const core=(q0,slide)=>{let q=String(q0).normalize('NFC').trim().replace(/([남여])성과(?= )/g,'$1성,');const bare=q.replace(/[?.!\s~]/g,'');
+    // 'Step 0을 간추려 설명해줘'처럼 한 단계나 발표 전체를 통째로 물으면 그 요약을 준다. 다른 주제가 섞이면 아래에서 찾는다
+    {const st=/(?:step|스[텝탭]|단계)\s*([0-3])|([0-3])\s*단계/i,m=q.match(st),all=!m&&/전체|전부|처음부터|발표/.test(q)&&/간추|요약|정리|설명|줄여/.test(q),left=q.replace(st,'').replace(/간추려|간추린|간추|요약|정리|설명|소개|알려|말해|내용|전체|전부|처음부터|끝까지|발표|부분|단계|간단히|간단하게|간략하게|간략히|짧게|쉽게|자세히|자세하게|줄여서?|한번|다시|어떤|무슨|무엇|무얼|뭐|뭘|했는지|했어|했나|한 ?일|하는|한|해|줄래|주세요|줘|좀|대해서?|에서|이야|인지|인가|야|거|것|을|를|은|는|이|가|의|에|요|지|\d+ ?줄로?|[\s?.!,~]/g,'');
+      if((m||all)&&!left){const c=card.get('T'+(m?20+ +(m[1]||m[2]):24));if(c){last={q,slide:c.s||null,card:c,k:'c'};return out('card',{...pack(c),score:1,sure:true,step:true})}}}
     const fin=(r,k)=>{r.sure=r.kind==='off'||r.kind==='num'&&!/거야|거잖|잖아|아닐까|아냐|아니야|데도|아도|어도|줘도|해도|봐도|는데|하면|으면|왜|이유|까닭|해야/.test(q)&&(NUMQ.test(q)||/어떻게 ?(돼|되|나)|각각|어때/.test(q)&&METRIC.test(q)&&!!gOf(q)||q.replace(/[^가-힣]/g,'').length<=9)||!r.guess&&k==='c'&&r.kind==='card'&&(r.here||(r.score||0)>=.7);if(r.kind!=='none')last={q,slide:r.s||null,card:r.card||null,k};return r};
     // 지금 보는 장이나 앞 답을 가리키는 짧은 질문
     if(POINT.test(q)&&bare.length<=22&&slide&&(/설명|뭐|무슨|뜻|의미|요약|쉽게|알려|말해|결론|읽|핵심/.test(q)||bare.length<8)){const c=card.get(slide);if(c)return fin(out('card',{...pack(c),here:true}),'c');const d=doc.get(slide);if(d)return fin(out('doc',{h:d.t,d:first(d.x),s:slide}),'c')}
