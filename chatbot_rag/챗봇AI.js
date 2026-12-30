@@ -24,7 +24,7 @@ function chatKit(R){const card=new Map(R.cards.map(c=>[c.id,c])),doc=new Map(R.d
     // 숫자는 맞아도 '누구의 값인지'를 바꿔 말하면 틀린 답이다. 조건이 붙은 숫자는 조건을 뜻하는 말이 같은 문장이나 바로 앞 문장에 있어야 한다
     const lost=COND.find(([n,w])=>{const S=(h+' '+d).split(/(?<=[요다]\.)\s*/);return S.some((t,i)=>nums(t).includes(n)&&!w.test(t)&&!(i&&w.test(S[i-1])))});if(lost)return{bad:'조건 '+lost[0]+'%는 '+lost[2]};
     if(/원인이(에요|다)|때문에 ?(만족|인정)|효과가 ?(있|크)/.test(h+d)&&!/알 ?수 ?없|아니/.test(h+d))return{bad:'원인'};
-    const s0=[].concat(j['장']||[]).map(x=>String(x).replace(/장$/,'').replace(/부록 ?/,'A').trim()).filter(x=>(doc.has(x)||gov.has(x))&&ev.includes(`[${name(x)}]`)),gs=s0.filter(x=>gov.has(x)),s=s0.filter(x=>doc.has(x)),none=/자료에 ?없어요/.test(h),k=!none&&(s.map(x=>card.get(x)).find(c=>c&&c.b)||null);
+    const s0=[].concat(j['장']||[]).map(x=>String(x).replace(/장$/,'').replace(/부록 ?/,'A').trim()).filter(x=>(doc.has(x)||gov.has(x))&&ev.includes(`[${name(x)}]`)),gs=s0.filter(x=>gov.has(x)),s=s0.filter(x=>doc.has(x)),none=/자료에 ?없어요/.test(h);if(none&&d.length>25)return{bad:'결론은 자료에 없다인데 설명에는 답이 있음. 근거로 답할 수 있으면 결론에 바로 답을 쓴다'};const k=!none&&(s.map(x=>card.get(x)).find(c=>c&&c.b)||null);
     // 막대는 AI가 만들지 않고, 답에 나온 숫자가 들어 있는 카드의 것만 쓴다
     const has=k&&k.b.filter(b=>nums(h+d).some(n=>+n===Math.abs(b[1])||+n===Math.round(b[1]))).length>=2;
     return{kind:none?'none':'ai',h,d,c,s:s[0]||(r&&r.s)||null,ss:s,src:none?'':[...new Set(gs.map(x=>gov.get(x).src))].join(', '),more:none?'':gs.map(x=>gov.get(x).x).join('\n'),b:r&&r.kind==='num'&&r.b?r.b:has?k.b:null,u:r&&r.kind==='num'&&r.b?r.u:has?k.u:'',card:s[0]?card.get(s[0]):null}};
@@ -33,7 +33,7 @@ function chatKit(R){const card=new Map(R.cards.map(c=>[c.id,c])),doc=new Map(R.d
 발표: 미국 연방공무원 설문 3년치(2022, 2023, 2024년). 설문을 받은 사람과 답한 사람 수, 남성·여성, 관리자·실무자, 나이, 인종별 수와 만족, 발언권, 성과 인정, 공정성, 상사, 급여, 애착, 기관·부서별 점수가 있다. 설문을 만든 OPM의 공식 문서(설문 대상과 기간, 응답률 계산, 가중치, 개인정보 보호, 지수, 질문 원문)도 있다.
 본문 제목: ${R.docs.filter(d=>/^\d+$/.test(d.s)).map(d=>d.t).join(' / ')}
 규칙
-1. '완성'은 앞 대화를 몰라도 뜻이 통하는 질문 한 문장이다. 빠진 주제, 대상, 연도를 [앞에서 나눈 말]에서 채우고 오타를 고친다.
+1. '완성'은 앞 대화를 몰라도 뜻이 통하는 짧은 질문 한 문장이다. 지금 한 말만으로 뜻이 통하면 그대로 옮긴다. '미국 연방공무원', '3년치 설문 데이터에서' 같은 배경 설명은 붙이지 않는다. 빠진 주제, 대상, 연도를 [앞에서 나눈 말]에서 채우고 오타를 고친다.
 2. 앞에서 3년 전체를 말하던 중이면 '3년 동안'을, 한 해를 말하던 중이면 그 해를 넣는다. 앞에 연도가 없으면 연도를 지어내지 않는다.
 3. 사용자나 앞의 답에 없는 숫자를 새로 쓰지 않는다. 사용자의 뜻을 바꾸지 않는다.
 4. 종류는 넷 중 하나다. 질문: 새로 묻거나 이어서 묻는 말. 확인: 앞의 답이 맞는지 되묻거나 의심하는 말. 모호: 앞 대화를 봐도 무엇을 묻는지 정할 수 없는 말. 밖: 발표와 상관없는 말.
@@ -43,11 +43,12 @@ function chatKit(R){const card=new Map(R.cards.map(c=>[c.id,c])),doc=new Map(R.d
 앞: 전체 설문자는 몇 명이야? → 3년을 합치면 1,857,553건 / 지금: 넘자를 → {"종류":"질문","완성":"3년 동안 설문에 답한 남자는 몇 명이야?"}
 앞: 2024년 관리자의 만족은 67.7% / 지금: 그 밑에는? → {"종류":"질문","완성":"2024년 실무자의 만족은 몇 %야?"}
 앞: 설문에 답한 것은 674,207건 / 지금: 160만 아닐걸? → {"종류":"확인","완성":"설문에 답한 사람이 160만 명이 맞아?"}
+앞: 없음 / 지금: 설문은 언제 했어? → {"종류":"질문","완성":"설문은 언제 했어?"}
 앞: 없음 / 지금: 그거 어때? → {"종류":"모호","완성":"","되물음":"무엇이 궁금하세요?","보기":["만족은 몇 %야?","결론이 뭐야?"]}
 JSON 하나만 쓴다: {"종류":"","완성":"","되물음":"","보기":[]}`;
   const readPrompt=(q,slide,hist)=>`[앞에서 나눈 말]\n${(hist||[]).slice(-5).map(x=>`질문: ${x.q}\n답: ${x.a}`).join('\n')||'없음'}\n\n${slide&&doc.has(slide)?`[지금 보는 장] ${name(slide)} ${doc.get(slide).t}\n\n`:''}[지금 한 말]\n${q}`;
   // 읽은 결과를 검사한다. 없던 숫자를 지어냈거나 모양이 틀리면 쓰지 않는다
-  const parseRead=(text,q,hist)=>{const m=String(text||'').replace(/```(json)?/g,'').match(/\{[\s\S]*\}/);let j;try{j=JSON.parse(m[0])}catch{return null}const cl=(s,n)=>String(s||'').replace(/[*#<>]/g,'').trim().slice(0,n),kind=cl(j['종류'],4),full=cl(j['완성'],140),seen=new Set(nums(q+' '+(hist||[]).map(x=>x.q+' '+x.a).join(' ')).map(x=>String(+x)));
+  const parseRead=(text,q,hist)=>{const m=String(text||'').replace(/```(json)?/g,'').match(/\{[\s\S]*\}/);let j;try{j=JSON.parse(m[0])}catch{return null}const cl=(s,n)=>String(s||'').replace(/[*#<>]/g,'').trim().slice(0,n),kind=cl(j['종류'],4),full=cl(j['완성'],180).replace(/^미국 ?연방 ?공무원(들)?(의|을 대상으로 한)? ?/,'').replace(/^3년치 ?(\([^)]*\))? ?/,'').replace(/^\(?2022년?, ?2023년?, ?2024년?\)? ?/,'').replace(/^설문(조사)?( ?데이터| ?자료| ?결과)?(의 분석 내용 중,?|에서|의) /,'').slice(0,140),seen=new Set(nums(q+' '+(hist||[]).map(x=>x.q+' '+x.a).join(' ')).map(x=>String(+x)));
     if(!['질문','확인','모호','밖'].includes(kind))return null;const fresh=t=>nums(t).some(n=>!seen.has(String(+n))&&!['3','2022','2023','2024'].includes(n));if((kind==='질문'||kind==='확인')&&(full.length<2||fresh(full)))return null;
     const ex=[].concat(j['보기']||[]).map(x=>cl(x,60)).filter(x=>x.length>3&&!fresh(x)).slice(0,3);if(kind==='모호'&&!ex.length)return null;return{kind,full,ask:cl(j['되물음'],80),ex}};
   const vecText=()=>R.docs.map(d=>({s:d.s,t:[d.t,...R.cards.filter(c=>c.s===d.s).flatMap(c=>[c.h,c.d,c.q.join(' ')]),d.x].join('\n').slice(0,2400)}));
