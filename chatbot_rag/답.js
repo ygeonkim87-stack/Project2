@@ -180,5 +180,5 @@ function ragAnswer(T,QA,D,find){
     if(t&&t.h&&t.s>(odd?.7:.3))return fin(qa(t));
     if(!odd){const h=find(q,1)[0];if(h&&h.ok&&h.s>=11){const g=grams(q),ss=h.d.text.split(/(?<=[다요]\.)\s+|\n/).filter(x=>x.length>8);let b='',bs=0,c=0;const m=mass(g),dg=grams([h.d.title,(h.d.questions||[]).join(' '),(h.d.keywords||[]).join(' '),h.d.text].join(' '));for(const x of g)if(dg.has(x))c+=idf(x);for(const x of ss){let v=0;const e=grams(x);for(const y of g)if(e.has(y))v+=idf(y);if(v>bs){bs=v;b=x}}if(c/m>.55)return fin(pack(b||ss[0]||h.d.text,{id:h.d.id,kind:'자료 한 문장'}))}}
     const tips=[...new Map(nb.filter(x=>x.s>.17).map(x=>[x.e.x,x.e.q])).values()].slice(0,3);return fin({a:odd&&!C.length||!tips.length?'이 질문의 답은 분석 자료에서 찾지 못했습니다.':'딱 맞는 답을 찾지 못했습니다. 이런 질문인가요?',sub:'',base:'',id:'',kind:'못 찾음',tips})};
-  go.reset=()=>{last=null};return go}
+  go.reset=()=>{last=null};go.keep=()=>last;go.back=v=>{last=v};return go}
 if(typeof module!=='undefined')module.exports=ragAnswer;
