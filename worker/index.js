@@ -1,4 +1,4 @@
-import { chat, vectors } from './chat.js';
+import { chat, vectors, leftNow } from './chat.js';
 export { Counter } from './claude.js'; // 하루 사용 횟수를 세는 곳
 // 사이트 비밀번호 확인. 비밀번호 자체는 여기에 적지 않고, 되돌릴 수 없게 바꾼 값만 둔다.
 // 비밀번호를 바꾸려면 Cloudflare의 project2 설정에서 SITE_PASSWORD(비밀 값)를 넣는다. 그러면 아래 값 대신 그것을 쓴다.
@@ -34,6 +34,7 @@ export default {
     if (!LOCK || (cookie && await valid(cookie.slice(NAME.length + 1), env))) {
       const path = new URL(request.url).pathname;
       if (path === '/api/chat' && request.method === 'POST') return chat(request, env);
+      if (path === '/api/left' && request.method === 'GET') return leftNow(env);
       if (LOCK && path === '/api/vec' && request.method === 'GET') return vectors(request, env);
       if (request.method === 'POST') return new Response(null, { status: 303, headers: { ...HEAD, location: '/' } });
       const r = await env.ASSETS.fetch(request);

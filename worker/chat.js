@@ -3,7 +3,7 @@
 // 순서: 질문 읽기(완성된 문장으로) → 숫자는 화면의 숫자표가 답함 → 설명이 필요하면 뜻으로 장 찾기 → 근거만 주고 답 쓰게 하기 → 숫자가 근거에 있는지 검사 → 틀리면 한 번 더 → 그래도 틀리면 화면이 준비된 답을 보여 준다.
 import DATA from './chat_data.json';
 import chatKit from './kit.js';
-import { blocked, ask } from './claude.js';
+import { blocked, ask, remain, EMPTY } from './claude.js';
 const K = chatKit(DATA);
 export const WRITER = '@cf/google/gemma-4-26b-a4b-it';
 export const FINDER = '@cf/baai/bge-m3';
@@ -28,17 +28,22 @@ const write = async (env, content, rule = K.RULE, max = 500, temperature = 0.2) 
 
 // Claude를 먼저 쓰고, 안 되면 그 요청이 끝날 때까지 무료 AI를 쓴다. log에는 어느 AI가 썼는지와 사용량을 남긴다
 const writer = (env, request, free) => {
-  const log = { by: '', use: [0, 0], why: '' }, who = request.headers.get('cf-connecting-ip');
+  const log = { by: '', use: [0, 0], why: '', left: null }, who = request.headers.get('cf-connecting-ip');
   let off = free;
   return { log, run: async (content, rule, max, temperature, ms) => {
     if (!off && (log.why = await blocked(env, who))) off = true;
     if (!off) {
-      try { const r = await ask(env, rule, content, ms); log.by = 'claude'; log.use = log.use.map((n, i) => n + r.use[i]); return r.text; }
-      catch (e) { off = true; log.why = e?.name === 'TimeoutError' ? '시간 초과' : /^claude /.test(e?.message) ? e.message.slice(0, 60) : '연결 오류'; console.log(log.why); }
+      try { const r = await ask(env, rule, content, ms); log.by = 'claude'; log.use = log.use.map((n, i) => n + r.use[i]); log.left = await remain(env, r.cost); return r.text; }
+      catch (e) { off = true; log.why = e?.name === 'TimeoutError' ? '시간 초과' : /^claude /.test(e?.message) ? e.message.slice(0, 60) : '연결 오류'; console.log(log.why);
+        // 시간을 넘겨 끊긴 답은 쓴 양을 알 수 없어 넉넉히 어림한다
+        const n = e?.cost || (log.why === '시간 초과' ? content.length + rule.length + 7500 : /잔액/.test(log.why) ? EMPTY : 0); if (n) log.left = await remain(env, n); }
     }
     log.by = 'free'; return write(env, content, rule, max, temperature);
   } };
 };
+
+// 화면 아래에 보일 남은 양(%)
+export const leftNow = async (env) => json({ left: await remain(env) });
 
 export async function chat(request, env) {
   if (!env.AI) return json({ ok: false, why: 'AI 연결 없음' });
