@@ -1,4 +1,4 @@
-// 사이트 챗봇의 AI 답변. 비밀번호를 통과한 사람만 쓸 수 있다(index.js가 먼저 확인한다).
+// 사이트 챗봇의 AI 답변. index.js의 LOCK이 true면 비밀번호를 통과한 사람만 쓸 수 있다.
 // 순서: 뜻으로 장 찾기 → 근거만 주고 답 쓰게 하기 → 숫자가 근거에 있는지 검사 → 틀리면 한 번 더 → 그래도 틀리면 화면이 준비된 답을 보여 준다.
 import DATA from './chat_data.json';
 import chatKit from './kit.js';

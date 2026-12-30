@@ -2,6 +2,8 @@ import { chat, vectors } from './chat.js';
 // 사이트 비밀번호 확인. 비밀번호 자체는 여기에 적지 않고, 되돌릴 수 없게 바꾼 값만 둔다.
 // 비밀번호를 바꾸려면 Cloudflare의 project2 설정에서 SITE_PASSWORD(비밀 값)를 넣는다. 그러면 아래 값 대신 그것을 쓴다.
 const HASH = '615ebe12bdfe8b2fd9bc5ab5a4dd50059b1745f17c04fa4dece777b43333dffb';
+// 잠금 스위치. false면 비밀번호 없이 누구나 볼 수 있고, true로 바꾸면 다시 비밀번호를 묻는다.
+const LOCK = false;
 const NAME = '__Host-p2';
 const AGE = 60 * 60 * 24 * 7; // 7일
 
@@ -28,10 +30,10 @@ input,button{width:100%;height:56px;font:inherit;font-size:20px;border-radius:8p
 export default {
   async fetch(request, env) {
     const cookie = (request.headers.get('cookie') || '').split(/;\s*/).find((c) => c.startsWith(NAME + '='));
-    if (cookie && await valid(cookie.slice(NAME.length + 1), env)) {
+    if (!LOCK || (cookie && await valid(cookie.slice(NAME.length + 1), env))) {
       const path = new URL(request.url).pathname;
       if (path === '/api/chat' && request.method === 'POST') return chat(request, env);
-      if (path === '/api/vec' && request.method === 'GET') return vectors(request, env);
+      if (LOCK && path === '/api/vec' && request.method === 'GET') return vectors(request, env);
       if (request.method === 'POST') return new Response(null, { status: 303, headers: { ...HEAD, location: '/' } });
       const r = await env.ASSETS.fetch(request);
       const out = new Response(r.body, r);
