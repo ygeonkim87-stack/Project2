@@ -47,5 +47,7 @@ for r in csv.DictReader(open(P+'부서별_공정성.csv',encoding='utf-8-sig')):
 assert all('fair' in d for d in T['dept'].values())
 json.dump(T,open(P+'답변표.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 old=[dict(q=x['q']+x.get('m',[]),e=x.get('e') or yo(x['a']),a=yo(x['a']),id=x['id']) for x in json.load(open(P+'짧은답.json',encoding='utf-8')) if x['id']!='P-01']
-json.dump(dict(cards=C,qa=QA,docs=D,old=old,table=T),open(P+'챗봇자료.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+# 공식 문서 카드 (공식자료_만들기.py가 만든다)
+OFF=json.load(open(P+'공식자료.json',encoding='utf-8'))
+json.dump(dict(cards=C,qa=QA,docs=D,old=old,off=OFF,table=T),open(P+'챗봇자료.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print('카드',len(C),'예상 질문',len(QA),'발표 장',len(D),'이전 짧은 답',len(old),'질문 말',sum(len(c['q']) for c in C),'크기 KB',os.path.getsize(P+'챗봇자료.json')//1024)

@@ -1,5 +1,5 @@
-// 사이트 챗봇의 AI 답변. index.js의 LOCK이 true면 비밀번호를 통과한 사람만 쓸 수 있다.
-// 순서: 뜻으로 장 찾기 → 근거만 주고 답 쓰게 하기 → 숫자가 근거에 있는지 검사 → 틀리면 한 번 더 → 그래도 틀리면 화면이 준비된 답을 보여 준다.
+// 사이트 챗봇의 AI 답변. 비밀번호를 통과한 사람만 쓸 수 있다(index.js가 먼저 확인한다).
+// 순서: 질문 읽기(완성된 문장으로) → 숫자는 화면의 숫자표가 답함 → 설명이 필요하면 뜻으로 장 찾기 → 근거만 주고 답 쓰게 하기 → 숫자가 근거에 있는지 검사 → 틀리면 한 번 더 → 그래도 틀리면 화면이 준비된 답을 보여 준다.
 import DATA from './chat_data.json';
 import chatKit from './kit.js';
 const K = chatKit(DATA);
@@ -18,8 +18,8 @@ const load = async (env, url) => {
 };
 const embed = async (env, text) => (await env.AI.run(FINDER, { text })).data;
 const nearest = (v, q, n) => v.map(({ s, v: a }) => { let d = 0, x = 0, y = 0; for (let i = 0; i < a.length; i++) { d += a[i] * q[i]; x += a[i] * a[i]; y += q[i] * q[i]; } return { s, c: d / Math.sqrt(x * y || 1) }; }).sort((a, b) => b.c - a.c).slice(0, n);
-const write = async (env, content) => {
-  const base = { messages: [{ role: 'system', content: K.RULE }, { role: 'user', content }], max_completion_tokens: 500, temperature: 0.2 };
+const write = async (env, content, rule = K.RULE, max = 500, temperature = 0.2) => {
+  const base = { messages: [{ role: 'system', content: rule }, { role: 'user', content }], max_completion_tokens: max, temperature };
   const r = await env.AI.run(WRITER, { ...base, chat_template_kwargs: { enable_thinking: false } });
   return r?.choices?.[0]?.message?.content ?? r?.response ?? '';
 };
@@ -30,9 +30,14 @@ export async function chat(request, env) {
   if (site && site !== 'same-origin') return json({ ok: false }, 403);
   let b; try { const t = await request.text(); if (t.length > 6000) return json({ ok: false }, 413); b = JSON.parse(t); } catch { return json({ ok: false }, 400); }
   const q = clean(b?.q, 300); if (!q) return json({ ok: false }, 400);
-  const has = (s) => typeof s === 'string' && (K.doc.has(s) || K.card.has(s));
+  const has = (s) => typeof s === 'string' && (K.doc.has(s) || K.card.has(s) || K.gov.has(s));
   const slide = has(b.slide) ? b.slide : null;
   const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-5).map((x) => ({ q: clean(x?.q, 300), a: clean(x?.a, 300) }));
+  // 1단계: 앞 대화를 보고 질문을 완성된 문장으로 바꾼다. 답은 여기서 만들지 않는다
+  if (b.step === 'read') {
+    try { const r = K.parseRead(await write(env, K.readPrompt(q, slide, hist), K.READ, 260, 0), q, hist); return json(r ? { ok: true, read: r } : { ok: false, why: '읽기 모양' }); } catch { return json({ ok: false, why: 'AI 한도 또는 연결 문제' }); }
+  }
+  // 2단계: 근거를 읽고 답한다
   let ids = (Array.isArray(b.ids) ? b.ids : []).filter(has).slice(0, 6);
   try {
     const v = await load(env, request.url);

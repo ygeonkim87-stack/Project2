@@ -14,3 +14,5 @@ body.cho #show,body.cho #note,body.cho #chg{margin-right:430px}body.fs #chat{dis
 .an details{border:0;border-top:1px solid var(--line);margin-top:10px}.an summary{min-height:44px;font-size:15.5px;list-style:none;display:flex;align-items:center;cursor:pointer}.an summary::-webkit-details-marker{display:none}.an summary::after{content:"+";margin-left:6px;color:var(--mute)}.an details[open]>summary::after{content:"−"}.an details p{font-size:15.5px;line-height:1.6;padding:0 0 10px}.an details b{display:block;font-size:15.5px;margin-top:4px}
 .ex{display:grid;margin-top:12px}.ex button{text-align:left;min-height:46px;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;cursor:pointer;font-size:17px;color:var(--term)}.ex button:hover{text-decoration:underline}
 .cn{color:var(--mute);font-size:13.5px;padding:10px 24px 14px;margin:0;line-height:1.45;border-top:1px solid var(--line)}
+
+.an p.gv{margin:20px 0 0;font-size:15px;color:var(--mute)}.an details p{white-space:pre-line}
