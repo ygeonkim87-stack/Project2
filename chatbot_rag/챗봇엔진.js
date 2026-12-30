@@ -165,7 +165,7 @@ function chatEngine(R,legacy,sense){
     // 앞의 답을 고쳐 말하기
     const L=mem[mem.length-1];if(L&&L.r.kind!=='none'&&L.r.kind!=='off'&&q.length<=24){const short=/짧게|간단|간략|한문장|한줄|줄여|요약|결론만/.test(n),easy=/쉽게|쉬운|초등|아이|어려워|어렵|모르겠|이해가안|이해못|풀어/.test(n),ex=/예를들|예시|비유/.test(n),re=/^(다시|한번더)/.test(n),rest=n.replace(/조금|좀|더|아주|다시|한번|짧게|간단하게|간단히|간단|간략하게|간략히|한문장|한줄|으로|로|하면|줄여서?|요약|결론만|쉽게|쉬운|말|초등학생|아이|한테|에게|도|수준|어려워|어렵다|어려운데|모르겠어|모르겠는데|이해가안(돼|가|되)|이해못하겠어|못알아듣겠어|예를들어서?|들어|예시|비유|풀어서?|설명|하듯이?|알려|말하면|말해|해|줘|주세요|봐|이|을|를|요|어|서|처럼|게|면/g,'');
       if((short||easy||ex||re)&&!rest){const z=L.r.orig||L.r,p=(z.h+' '+(z.d||'')).match(/(\d{1,2}(?:\.\d)?)%(?!p)/),hu=p?`${p[1]}%는 100명 중 약 ${Math.round(+p[1])}명이라는 뜻이에요.`:'';if(short)return{...ok({...L.r}),h:z.h,d:'',b:null,again:true,orig:z};
-        const r={...ok({...L.r}),h:z.h,d:[z.d,hu].filter(Boolean).join(' '),again:true,orig:z};if(z.kind==='num'||z.kind==='gov')return r;return{...r,sure:false,redo:`앞의 답을 ${ex?'일터에서 있을 만한 장면을 예로 들어':'중학생도 알 수 있는 더 쉬운 말로'} 다시 설명해줘. 앞의 질문: ${L.full}`,prev:L.full}}}
+        const r={...ok({...L.r}),h:z.h,d:[z.d,hu].filter(Boolean).join(' '),again:true,orig:z};if(z.kind==='num'||z.kind==='gov')return r;return{...r,sure:false,redo:`앞의 답을 ${ex?'일터에서 있을 만한 장면을 예로 들어':'중학생도 알 수 있는 더 쉬운 말로'} 다시 설명해줘. 짧은 문장으로 쓰고 숫자는 가장 중요한 하나만 100명 중 몇 명인지로 말해줘. 앞의 답과 같은 문장을 쓰지 마. 앞의 질문: ${L.full}`,prev:L.full}}}
     // 단계끼리, 문제끼리 이어 보기
     const st=[...n.matchAll(/(?:step|스[텝탭]|단계)?([0-3])(?:단계)?(?=이랑|랑|과|와|하고|에서|부터|까지|,|의|step|스[텝탭]|차이|비교|은|는|$)/gi)].map(x=>+x[1]),sw=/step|스[텝탭]|단계/i.test(n);
     if(/(세|3|네|4)(가지|개)?문제.*(이어|연결|흐름|관계)|(step|스[텝탭]|단계|이야기|발표).*(이어|연결|흐름)/i.test(n))return C('T17');
@@ -200,7 +200,7 @@ function chatEngine(R,legacy,sense){
     if(!r){r=relearn(full,better(full,core(full,slide)));
       // 짧게 이어 물었는데 가까운 답이 없으면, 엉뚱한 장 대신 앞의 답을 이어서 보여 준다 (사이트에서는 AI가 앞 대화와 함께 읽고 답한다)
       const m=mem[mem.length-1],w=q.replace(/[^가-힣a-zA-Z0-9]/g,'').length;if(m&&m.r.kind!=='none'&&w<=12&&(r.kind==='none'&&!r.sure||!r.sure&&r.kind!=='num'&&(r.score||0)<.62)&&![...tok(q)].some(t=>TOPIC.has(t)&&!['#기준','#비슷비교'].includes(t)&&!tok(m.full).has(t))){if(/몇 ?(%|퍼센트|프로|점|배)|얼마|차이|절반|비율|숫자/.test(q)&&/\d/.test(m.r.h+m.r.d)){const z=m.r.orig||m.r;r={...again(m,z.h,z.d),und:`앞에서 물어본 ‘${m.full.replace(/[?.! ]+$/,'')}’의 숫자로 이해했어요.`,sure:false}}else r=askBack(q,m)}else if(!m&&/^(몇 ?(명|개|건|곳|%|퍼센트)|얼마|비율|숫자|차이|점수|누가|어디|언제)[가-힣 ]{0,4}[?.! ]*$/.test(q))r=out('none',{h:'무엇이 궁금한지 조금만 더 알려 주세요.',d:'이런 질문인가요?',tips:['설문에 몇 명이 답했어?','남성은 몇 명이 답했어?','만족은 몇 %야?'],sure:true})}
-    r=trend(r,full);if(r.sure&&r.kind==='num'&&!r.count&&!r.again){const x=rests(full);if(x.length)r={...r,sure:false,loose:x.join(',')}}
+    r=trend(r,full);if(r.kind==='off'&&/보너스|상여|성과급/.test(full))r={...r,sure:false};if(r.sure&&r.kind==='num'&&!r.count&&!r.again){const x=rests(full);if(x.length)r={...r,sure:false,loose:x.join(',')}}
     if(ty.f.length)r={...r,typo:ty.f.map(([a,b])=>`‘${a}’`+((a.charCodeAt(a.length-1)-0xac00)%28?'을':'를')+` ‘${b}’`+((b.charCodeAt(b.length-1)-0xac00)%28&&(b.charCodeAt(b.length-1)-0xac00)%28!==8?'으로':'로')+' 읽었어요.').join(' ')};
     if(r.kind!=='none'||!mem.length){if(!r.ask)mem.push({q,full,r,org:orgIn(full),said:orgIn(full)||orgIn(r.h)});if(mem.length>KEEP)mem.shift()}return r};
   // AI가 완성한 문장으로 답을 찾는다. 완성된 문장이라 앞 대화로 다시 채우지 않고, 찾은 뒤에만 대화 기억에 넣는다
