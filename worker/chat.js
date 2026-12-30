@@ -1,7 +1,9 @@
 // 사이트 챗봇의 AI 답변. 비밀번호를 통과한 사람만 쓸 수 있다(index.js가 먼저 확인한다).
+// 글은 Claude Haiku 5.5가 쓰고, 쓸 수 없으면(열쇠 없음, 한도, 오류) Cloudflare의 무료 AI가 쓴다.
 // 순서: 질문 읽기(완성된 문장으로) → 숫자는 화면의 숫자표가 답함 → 설명이 필요하면 뜻으로 장 찾기 → 근거만 주고 답 쓰게 하기 → 숫자가 근거에 있는지 검사 → 틀리면 한 번 더 → 그래도 틀리면 화면이 준비된 답을 보여 준다.
 import DATA from './chat_data.json';
 import chatKit from './kit.js';
+import { allowed, ask } from './claude.js';
 const K = chatKit(DATA);
 export const WRITER = '@cf/google/gemma-4-26b-a4b-it';
 export const FINDER = '@cf/baai/bge-m3';
@@ -24,6 +26,20 @@ const write = async (env, content, rule = K.RULE, max = 500, temperature = 0.2) 
   return r?.choices?.[0]?.message?.content ?? r?.response ?? '';
 };
 
+// Claude를 먼저 쓰고, 안 되면 그 요청이 끝날 때까지 무료 AI를 쓴다. log에는 어느 AI가 썼는지와 사용량을 남긴다
+const writer = (env, request, free) => {
+  const log = { by: '', use: [0, 0] }, who = request.headers.get('cf-connecting-ip');
+  let off = free;
+  return { log, run: async (content, rule, max, temperature, ms) => {
+    if (!off && !(await allowed(env, who))) off = true;
+    if (!off) {
+      try { const r = await ask(env, rule, content, ms); log.by = 'claude'; log.use = log.use.map((n, i) => n + r.use[i]); return r.text; }
+      catch (e) { off = true; console.log(String(e?.message || e).slice(0, 80)); }
+    }
+    log.by = 'free'; return write(env, content, rule, max, temperature);
+  } };
+};
+
 export async function chat(request, env) {
   if (!env.AI) return json({ ok: false, why: 'AI 연결 없음' });
   const site = request.headers.get('sec-fetch-site');
@@ -31,11 +47,12 @@ export async function chat(request, env) {
   let b; try { const t = await request.text(); if (t.length > 6000) return json({ ok: false }, 413); b = JSON.parse(t); } catch { return json({ ok: false }, 400); }
   const q = clean(b?.q, 300); if (!q) return json({ ok: false }, 400);
   const has = (s) => typeof s === 'string' && (K.doc.has(s) || K.card.has(s) || K.gov.has(s));
+  const w = writer(env, request, b.ai === 'free'); // 비교 시험 때는 무료 AI만 쓰게 할 수 있다
   const slide = has(b.slide) ? b.slide : null;
   const hist = (Array.isArray(b.hist) ? b.hist : []).slice(-5).map((x) => ({ q: clean(x?.q, 300), a: clean(x?.a, 300) }));
   // 1단계: 앞 대화를 보고 질문을 완성된 문장으로 바꾼다. 답은 여기서 만들지 않는다
   if (b.step === 'read') {
-    try { const r = K.parseRead(await write(env, K.readPrompt(q, slide, hist), K.READ, 260, 0), q, hist); return json(r ? { ok: true, read: r } : { ok: false, why: '읽기 모양' }); } catch { return json({ ok: false, why: 'AI 한도 또는 연결 문제' }); }
+    try { const r = K.parseRead(await w.run(K.readPrompt(q, slide, hist), K.READ, 260, 0, 4000), q, hist); return json(r ? { ok: true, read: r, ...w.log } : { ok: false, why: '읽기 모양' }); } catch { return json({ ok: false, why: 'AI 한도 또는 연결 문제' }); }
   }
   // 2단계: 근거를 읽고 답한다
   let ids = (Array.isArray(b.ids) ? b.ids : []).filter(has).slice(0, 6);
@@ -48,8 +65,8 @@ export async function chat(request, env) {
   let extra = '';
   try {
     for (let n = 0; n < 2; n++) {
-      const a = K.parse(await write(env, K.prompt(q, ev, slide, hist) + extra), ev);
-      if (!a.bad) { delete a.card; return json({ ok: true, ans: a }); }
+      const a = K.parse(await w.run(K.prompt(q, ev, slide, hist) + extra, K.RULE, 500, 0.2, 9000), ev);
+      if (!a.bad) { delete a.card; return json({ ok: true, ans: a, ...w.log }); }
       extra = `\n\n앞의 답은 근거와 맞지 않는 부분(${a.bad})이 있어 쓸 수 없었다. 근거에 적힌 숫자만 그대로 써서 다시 답한다.`;
     }
   } catch { return json({ ok: false, why: 'AI 한도 또는 연결 문제' }); }

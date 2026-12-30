@@ -1,4 +1,5 @@
 import { chat, vectors } from './chat.js';
+export { Counter } from './claude.js'; // 하루 사용 횟수를 세는 곳
 // 사이트 비밀번호 확인. 비밀번호 자체는 여기에 적지 않고, 되돌릴 수 없게 바꾼 값만 둔다.
 // 비밀번호를 바꾸려면 Cloudflare의 project2 설정에서 SITE_PASSWORD(비밀 값)를 넣는다. 그러면 아래 값 대신 그것을 쓴다.
 const HASH = '615ebe12bdfe8b2fd9bc5ab5a4dd50059b1745f17c04fa4dece777b43333dffb';
