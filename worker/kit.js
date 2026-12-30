@@ -6,7 +6,7 @@ function chatKit(R){const card=new Map(R.cards.map(c=>[c.id,c])),doc=new Map(R.d
 규칙
 1. [근거]에 있는 내용만 쓴다. 근거에 답이 없으면 결론에 "이 질문의 답은 분석 자료에 없어요."라고만 쓰고 장은 비운다.
 2. 숫자는 근거에 적힌 그대로 쓰고, 그 숫자가 어떤 사람들의 값인지(예: '급여에 만족하는 사람 중') 조건을 바꾸거나 빼지 않는다. 더하거나 빼거나 새로 계산하지 않는다. 연도를 함께 말한다.
-3. 함께 움직인다는 것까지만 말한다. 원인, 효과, 영향이라고 말하지 않는다.
+3. 함께 움직인다는 것까지만 말한다. 원인, 효과, 영향이라고 말하지 않는다. '인정하지 않으면 만족이 낮아진다'처럼 쓰지 말고 '인정한다고 답한 사람보다 만족한 비율이 낮았다'처럼 쓴다.
 4. 결론은 물어본 것에 바로 답하는 한 문장(40자 안팎), 설명은 2~3문장이다. 어려운 말은 풀어 쓴다. 꾸밈 기호를 쓰지 않는다.
 5. 급여와 인정처럼 무엇이 더 중요한지 물으면, 긍정 비율이 높은 쪽을 중요하다고 말하지 않는다.
 6. [앞에서 나눈 말]을 이어서 답한다. 앞의 답이 맞는지 되물으면 근거를 다시 확인해 맞는지 틀린지부터 말한다.
@@ -23,10 +23,12 @@ function chatKit(R){const card=new Map(R.cards.map(c=>[c.id,c])),doc=new Map(R.d
   const parse=(text,ev,r)=>{const m=String(text||'').replace(/```(json)?/g,'').match(/\{[\s\S]*\}/);let j;try{j=JSON.parse(m[0])}catch{return{bad:'모양'}}const h=String(j['결론']||'').replace(/[*#]/g,'').trim(),d=String(j['설명']||'').replace(/[*#]/g,'').trim(),c=String(j['주의']||'').replace(/[*#]/g,'').trim();if(!h)return{bad:'모양'};const x=check(h+' '+d+' '+c,ev);if(x.length)return{bad:'숫자 '+x.join(', ')};
     // 숫자는 맞아도 '누구의 값인지'를 바꿔 말하면 틀린 답이다. 조건이 붙은 숫자는 조건을 뜻하는 말이 같은 문장이나 바로 앞 문장에 있어야 한다
     const lost=COND.find(([n,w])=>{const S=(h+' '+d).split(/(?<=[요다]\.)\s*/);return S.some((t,i)=>nums(t).includes(n)&&!w.test(t)&&!(i&&w.test(S[i-1])))});if(lost)return{bad:'조건 '+lost[0]+'%는 '+lost[2]};
-    if(/원인이(에요|다)|때문에 ?(만족|인정)|효과가 ?(있|크)/.test(h+d)&&!/알 ?수 ?없|아니/.test(h+d))return{bad:'원인'};
+    if(/(않으면|못하면|받으면|주면|하면|되면|낮으면|높으면|좋으면)[^.]{0,40}(낮아|높아|떨어|올라|줄어|늘어)(져|지|진|져요|가|요)/.test(h+' '+d)||/원인이(에요|다)|때문에 ?(만족|인정)|효과가 ?(있|크)/.test(h+d)&&!/알 ?수 ?없|아니/.test(h+d))return{bad:'원인'};
     const s0=[].concat(j['장']||[]).map(x=>String(x).replace(/장$/,'').replace(/부록 ?/,'A').trim()).filter(x=>(doc.has(x)||gov.has(x))&&ev.includes(`[${name(x)}]`)),gs=s0.filter(x=>gov.has(x)),s=s0.filter(x=>doc.has(x)),none=/자료에 ?없어요/.test(h);if(none&&d.length>25)return{bad:'결론은 자료에 없다인데 설명에는 답이 있음. 근거로 답할 수 있으면 결론에 바로 답을 쓴다'};const k=!none&&(s.map(x=>card.get(x)).find(c=>c&&c.b)||null);
     // 막대는 AI가 만들지 않고, 답에 나온 숫자가 들어 있는 카드의 것만 쓴다
     const has=k&&k.b.filter(b=>nums(h+d).some(n=>+n===Math.abs(b[1])||+n===Math.round(b[1]))).length>=2;
+    // 장 번호를 빠뜨렸으면, 답에 쓴 소수점 숫자가 모두 적힌 근거를 찾아 붙인다
+    if(!none&&!s.length&&!gs.length){const N=[...new Set((h+' '+d).match(/\d+\.\d+/g)||[])],b=N.length>1&&ev.split(/\n(?=\[)/).find(t=>N.every(n=>t.includes(n))),k0=b&&[...doc.keys()].find(x=>b.startsWith(`[${name(x)}]`));if(k0)s.push(k0)}
     return{kind:none?'none':'ai',h,d,c,s:s[0]||(r&&r.s)||null,ss:s,src:none?'':[...new Set(gs.map(x=>gov.get(x).src))].join(', '),more:none?'':gs.map(x=>gov.get(x).x).join('\n'),b:r&&r.kind==='num'&&r.b?r.b:has?k.b:null,u:r&&r.kind==='num'&&r.b?r.u:has?k.u:'',card:s[0]?card.get(s[0]):null}};
   // ---- 질문 읽기: 답하기 전에 AI가 앞 대화를 보고 질문을 완성된 문장으로 바꾼다. 여기서는 답을 만들지 않는다 ----
   const READ=`너는 설문 분석 발표 챗봇의 '질문 읽기' 담당이다. 답하지 말고, 사용자가 무엇을 묻는지만 정리한다.
