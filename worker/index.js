@@ -35,7 +35,7 @@ export default {
       const path = new URL(request.url).pathname;
       if (path === '/api/chat' && request.method === 'POST') return chat(request, env);
       if (path === '/api/left' && request.method === 'GET') return leftNow(env);
-      if (path === '/api/vec' && request.method === 'GET') return vectors(request, env);
+      if (LOCK && path === '/api/vec' && request.method === 'GET') return vectors(request, env);
       if (request.method === 'POST') return new Response(null, { status: 303, headers: { ...HEAD, location: '/' } });
       const r = await env.ASSETS.fetch(request);
       const out = new Response(r.body, r);

@@ -2,7 +2,6 @@
 // 글은 Claude Haiku 5.5가 쓰고, 쓸 수 없으면(열쇠 없음, 한도, 오류) Cloudflare의 무료 AI가 쓴다.
 // 순서: 질문 읽기(완성된 문장으로) → 숫자는 화면의 숫자표가 답함 → 설명이 필요하면 뜻으로 장 찾기 → 근거만 주고 답 쓰게 하기 → 숫자가 근거에 있는지 검사 → 틀리면 한 번 더 → 그래도 틀리면 화면이 준비된 답을 보여 준다.
 import DATA from './chat_data.json';
-import TEST from './vec_test.json';
 import chatKit from './kit.js';
 import { blocked, ask, remain, EMPTY } from './claude.js';
 const K = chatKit(DATA);
@@ -69,7 +68,7 @@ export async function chat(request, env) {
   let ids = (Array.isArray(b.ids) ? b.ids : []).filter(has).slice(0, 6);
   try {
     const v = await load(env, request.url);
-    if (v) { const [e] = await embed(env, [hist.length && q.length < 14 ? hist.at(-1).q + ' ' + q : q]); ids = [...new Set([ids[0], ...pick(v, e, ids, 4), ...ids.slice(1)].filter(Boolean))].slice(0, 6); }
+    if (v) { const [e] = await embed(env, [hist.length && q.length < 14 ? hist.at(-1).q + ' ' + q : q]); ids = [...new Set([...pick(v, e, ids, 4), ...ids])].slice(0, 6); }
   } catch {}
   if (!ids.length) return json({ ok: false, why: '근거 없음' });
   const ev = K.evText(ids, '');
@@ -86,7 +85,7 @@ export async function chat(request, env) {
 // 뜻 찾기 파일을 한 번 만든다. 화면에서 /api/vec?from=0 부터 불러 '딥러닝_만들기.py'가 학습하고 public/deep.json으로 저장한다.
 export async function vectors(request, env) {
   if (!env.AI) return json({ ok: false });
-  const from = Math.max(0, +new URL(request.url).searchParams.get('from') || 0), t = (new URL(request.url).searchParams.has('test') ? TEST : K.vecText()).slice(from, from + 60);
+  const from = Math.max(0, +new URL(request.url).searchParams.get('from') || 0), t = K.vecText().slice(from, from + 60);
   if (!t.length) return json([]);
   const e = await embed(env, t.map((x) => x.t));
   return json(t.map((x, i) => ({ s: x.s, v: e[i].map((n) => +n.toFixed(4)) })));
