@@ -68,10 +68,10 @@ export async function chat(request, env) {
   let ids = (Array.isArray(b.ids) ? b.ids : []).filter(has).slice(0, 6);
   try {
     const v = await load(env, request.url);
-    if (v) { const [e] = await embed(env, [hist.length && q.length < 14 ? hist.at(-1).q + ' ' + q : q]); ids = [...new Set([...pick(v, e, ids, 4), ...ids])].slice(0, 6); }
+    if (v) { const [e] = await embed(env, [hist.length && q.length < 14 ? hist.at(-1).q + ' ' + q : q]); ids = [...new Set([...pick(v, e, ids, 4), ...ids])].slice(0, 7); }
   } catch {}
   if (!ids.length) return json({ ok: false, why: '근거 없음' });
-  const ev = K.evText(ids, '');
+  const ev = K.evText(ids, clean(b.num, 420));
   let extra = '';
   try {
     for (let n = 0; n < 2; n++) {

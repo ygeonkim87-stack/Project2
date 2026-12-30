@@ -278,6 +278,7 @@ function chatEngine(R,legacy,sense){
 const LGAP={gov:1.4,num:2.5};const relearn=(q,r)=>{if(!LM||r.sure||r.here||r.again||r.follow||r.g&&r.kind!=='gov'||r.count||r.ask||r.step||r.kind==='num'&&!/왜|까닭|이유/.test(q)||!['card','qa','doc','none','gov','num'].includes(r.kind))return r;const L=learned(q,r,evidence0(q,r,null)),t=L[0],c=t&&card.get(t.s);if(r.kind==='none')return/딱 맞는/.test(r.h)?{...r,tips:[...new Set(L.map(x=>card.get(x.s)).filter(Boolean).map(x=>x.q[0]+'?'))].slice(0,3)}:r;if(!c||[r.s,r.card&&r.card.id].includes(t.s)||t.z-L[1].z<(LGAP[r.kind]||0))return r;return out('card',{...pack(c),score:Math.min(r.score||.5,.8),sure:false,learned:true})};
   const name=s=>kit.name(s);
   const kit=chatKit(R);
-  return{grams,sensevec:q=>SM.vec(q),learned,route,solve,snap,back,direct:(q,s)=>{const k=snap(),x=route(q,s);if(x&&x.step)return x;back(k);return null},memory:()=>mem.map(x=>({q:x.q,a:(x.r.h+' '+x.r.d).slice(0,300)})),near,gnear,pages,evidence,name,card,doc,reset,tok,kit}
+  const numline=(q,r)=>{if(r&&r.kind==='num')return r.h+' '+(r.d||'');const k=legacy.keep(),x=legacy(q,true);legacy.back(k);return x&&x.a&&/\d+\.\d%/.test(x.a)&&x.a.length<420?x.a:''};
+  return{numline,grams,sensevec:q=>SM.vec(q),learned,route,solve,snap,back,direct:(q,s)=>{const k=snap(),x=route(q,s);if(x&&x.step)return x;back(k);return null},memory:()=>mem.map(x=>({q:x.q,a:(x.r.h+' '+x.r.d).slice(0,300)})),near,gnear,pages,evidence,name,card,doc,reset,tok,kit}
 }
 if(typeof module!=='undefined')module.exports=chatEngine;
