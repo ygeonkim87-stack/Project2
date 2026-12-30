@@ -10,16 +10,21 @@ export const FINDER = '@cf/baai/bge-m3';
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 const clean = (s, n) => String(s ?? '').normalize('NFC').replace(/[\u0000-\u001f[\]]/g, ' ').trim().slice(0, n);
 
-// 장마다 뜻을 숫자로 바꿔 둔 파일(public/vec.json). 없으면 화면이 보낸 후보 장만 쓴다.
-let vec = null, tried = false;
+// 딥러닝 모델(bge-m3)이 읽은 뜻으로 '이 질문은 어느 장 이야기인지' 고르도록 학습한 값(public/deep.json). 없으면 화면이 보낸 후보 장만 쓴다.
+let deep = null, tried = false;
 const load = async (env, url) => {
-  if (tried) return vec;
+  if (tried) return deep;
   tried = true;
-  try { const r = await env.ASSETS.fetch(new URL('/vec.json', url)); if (r.ok && /json/.test(r.headers.get('content-type') || '')) vec = await r.json(); } catch {}
-  return vec;
+  try { const r = await env.ASSETS.fetch(new URL('/deep.json', url)); if (r.ok && /json/.test(r.headers.get('content-type') || '')) { const d = await r.json(); d.w = new Int8Array(Uint8Array.from(atob(d.w), (c) => c.charCodeAt(0)).buffer); deep = d; } } catch {}
+  return deep;
 };
 const embed = async (env, text) => (await env.AI.run(FINDER, { text })).data;
-const nearest = (v, q, n) => v.map(({ s, v: a }) => { let d = 0, x = 0, y = 0; for (let i = 0; i < a.length; i++) { d += a[i] * q[i]; x += a[i] * a[i]; y += q[i] * q[i]; } return { s, c: d / Math.sqrt(x * y || 1) }; }).sort((a, b) => b.c - a.c).slice(0, n);
+// 학습한 점수에 화면의 규칙이 고른 순서를 더해 가까운 장을 고른다
+export const pick = (d, e, ids, n) => {
+  const len = Math.hypot(...e) || 1, z = d.cls.map((_, j) => { let s = 0; for (let i = 0; i < d.dim; i++) s += d.w[j * d.dim + i] * e[i]; return s / len * d.k[j] + d.c[j]; });
+  const m = z.reduce((a, b) => a + b, 0) / z.length, sd = Math.sqrt(z.reduce((a, b) => a + (b - m) ** 2, 0) / z.length) || 1;
+  return d.cls.map((s, j) => { const r = ids.indexOf(s); return { s, z: (z[j] - m) / sd + (r < 0 ? 0 : 1 / (1 + r)) }; }).sort((a, b) => b.z - a.z).slice(0, n).map((x) => x.s);
+};
 const write = async (env, content, rule = K.RULE, max = 500, temperature = 0.2) => {
   const base = { messages: [{ role: 'system', content: rule }, { role: 'user', content }], max_completion_tokens: max, temperature };
   const r = await env.AI.run(WRITER, { ...base, chat_template_kwargs: { enable_thinking: false } });
@@ -63,7 +68,7 @@ export async function chat(request, env) {
   let ids = (Array.isArray(b.ids) ? b.ids : []).filter(has).slice(0, 6);
   try {
     const v = await load(env, request.url);
-    if (v) { const [e] = await embed(env, [hist.length && q.length < 14 ? hist.at(-1).q + ' ' + q : q]); ids = [...new Set([ids[0], ...nearest(v, e, 3).map((x) => x.s), ...ids.slice(1)].filter(Boolean))].slice(0, 6); }
+    if (v) { const [e] = await embed(env, [hist.length && q.length < 14 ? hist.at(-1).q + ' ' + q : q]); ids = [...new Set([ids[0], ...pick(v, e, ids, 4), ...ids.slice(1)].filter(Boolean))].slice(0, 6); }
   } catch {}
   if (!ids.length) return json({ ok: false, why: '근거 없음' });
   const ev = K.evText(ids, '');
@@ -77,10 +82,10 @@ export async function chat(request, env) {
   } catch { return json({ ok: false, why: 'AI 한도 또는 연결 문제' }); }
   return json({ ok: false, why: '숫자 검사에서 걸림' });
 }
-// 뜻 찾기 파일을 한 번 만든다. 화면에서 /api/vec?from=0 부터 불러 public/vec.json으로 저장한다.
+// 뜻 찾기 파일을 한 번 만든다. 화면에서 /api/vec?from=0 부터 불러 '딥러닝_만들기.py'가 학습하고 public/deep.json으로 저장한다.
 export async function vectors(request, env) {
   if (!env.AI) return json({ ok: false });
-  const from = Math.max(0, +new URL(request.url).searchParams.get('from') || 0), t = K.vecText().slice(from, from + 12);
+  const from = Math.max(0, +new URL(request.url).searchParams.get('from') || 0), t = K.vecText().slice(from, from + 60);
   if (!t.length) return json([]);
   const e = await embed(env, t.map((x) => x.t));
   return json(t.map((x, i) => ({ s: x.s, v: e[i].map((n) => +n.toFixed(4)) })));

@@ -86,7 +86,7 @@ rag=[{k:v for k,v in json.loads(x).items() if k in keep} for x in open(G+'RAG_�
 slides=set(re.findall(r"[,{]t:'((?:[^'\\\\]|\\\\.)*)'",h))|{x.replace("\\'","'") for x in re.findall(r"[,{]t:\"([^\"]*)\"",h)}
 miss={d['screen'] for d in rag if d['screen'] and d['screen'] not in slides}; print('챗봇 자료',len(rag),'발표에 없는 장 제목',miss)
 V=json.load(open(G+'챗봇자료.json'))
-body=json.dumps(dict(cards=V['cards'],docs=V['docs'],qa=V['qa'],old=V['old'],off=V['off'],table=V['table'],data=rag,sense=json.load(open(G+'뜻낱말.json')),sa=json.load(open(G+'짧은답.json'))),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+body=json.dumps(dict(cards=V['cards'],docs=V['docs'],qa=V['qa'],old=V['old'],off=V['off'],table=V['table'],data=rag,sense=json.load(open(G+'뜻낱말.json')),learn=json.load(open(G+'학습모델.json')),sa=json.load(open(G+'짧은답.json'))),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
 js=''.join(open(G+n).read().split("if(typeof module")[0]+'\n' for n in ('검색.js','답.js','챗봇AI.js','뜻찾기.js','챗봇엔진.js'))+open('chat.js').read()
 for a,b in (('/*CHATCSS*/',open('chat.css').read()),('<!--CHATHTML-->',open('chat.html').read().replace('/*RAGDATA*/',body)),('/*CHATJS*/',js)): assert h.count(a)==1,a; h=h.replace(a,b)
 open('talk.html','w').write(h)
