@@ -42,12 +42,13 @@ for b in re.split(r'\n@',open(P+'원고/06_답카드.md',encoding='utf-8').read(
 assert not bad,('발표 자료에 없는 숫자',bad)
 D=[dict(s=k,t=M[k][0],x=yo(z(re.sub(r'> 함께 볼 부록:.*','',M[k][1]).replace('>','')))) for k in M]
 T=json.load(open(P+'답변표.json',encoding='utf-8'))
-for r in csv.DictReader(open(P+'부서별_공정성.csv',encoding='utf-8-sig')):
-    d=T['dept'][r['']];d.pop('apr',0);d.pop('com',0);d['fair']=round(float(r['Q45']),1)
-assert all('fair' in d for d in T['dept'].values())
+for r in csv.DictReader(open(P+'부서별_인정결재만족.csv',encoding='utf-8-sig')):
+    d=T['dept'][r['']];d['apr']=round(float(r['Q41']),1);d['com']=round(float(r['Q60']),1);d['fair']=round(float(r['Q45']),1)
+assert all('apr' in d for d in T['dept'].values())
 json.dump(T,open(P+'답변표.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 old=[dict(q=x['q']+x.get('m',[]),e=x.get('e') or yo(x['a']),a=yo(x['a']),id=x['id']) for x in json.load(open(P+'짧은답.json',encoding='utf-8')) if x['id']!='P-01']
-# 공식 문서 카드 (공식자료_만들기.py가 만든다)
-OFF=json.load(open(P+'공식자료.json',encoding='utf-8'))
+# 공식 문서 카드 (공식자료_만들기.py가 만든다). STEP보다 뒤의 내용은 넣지 않는다
+STEP=3;OFF=json.load(open(P+'공식자료.json',encoding='utf-8'));OFF['cards']=[c for c in OFF['cards'] if c.get('n',0)<=STEP]
+if STEP<3:OFF['items']={k:v for k,v in OFF['items'].items() if k not in('Q13','Q14','Q40','Q41','Q60')}
 json.dump(dict(cards=C,qa=QA,docs=D,old=old,off=OFF,table=T),open(P+'챗봇자료.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print('카드',len(C),'예상 질문',len(QA),'발표 장',len(D),'이전 짧은 답',len(old),'질문 말',sum(len(c['q']) for c in C),'크기 KB',os.path.getsize(P+'챗봇자료.json')//1024)

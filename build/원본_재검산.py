@@ -1,13 +1,13 @@
 # 전처리 파일을 쓰지 않고 OPM 원본 CSV 3개만으로 Step 1 재계산 (문항 연결표만 참조)
 import warnings;warnings.filterwarnings('ignore')
 import pandas as pd,numpy as np,json
-F='/Volumes/WD/Ai /프로젝트 2/분석 데이터/FEVS/'
+F='data/FEVS/'
 P={2022:F+'2022/2022_OPM_FEVS_PRDF_revised.csv',2023:F+'2023/2023_OPM_FEVS_PRDF_Redacted.csv',2024:F+'2024/2024_OPM_FEVS_PRDF_rv20261007.csv'}
 X=pd.read_csv('data/FEVS_team_v2/step0_v2/crosswalk.csv',encoding='utf-8-sig')
 X=X[X['통합 변수'].str.fullmatch(r'Q\d+')&(X['통합 변수']!='Q91')]
 def ok(v): return isinstance(v,str) and v.startswith('Q')
 IX=dict(GSI=['Q46','Q70','Q71','Q72'],EXI=['Q86','Q87','Q88','Q89','Q90'],Intr=['Q2','Q3','Q4','Q6','Q7'],Sup=['Q48','Q50','Q51','Q52','Q54'],Lead=['Q57','Q58','Q59','Q61','Q62'])
-E123=set(pd.read_csv('/Volumes/WD/Ai /프로젝트 2/Step1_문제발견/결과표/3_부서별_격차와_만족_123곳.csv')['부서'])
+E123=set(pd.read_csv('../Step1_문제발견/결과표/3_부서별_격차와_만족_123곳.csv')['부서'])
 DM=['DAGEGRP','DFEDTEN','DSEX','DRNO','DHISP']; out={}; ag={}
 for y,p in P.items():
     m={r['통합 변수']:r[f'{y} 원본'] for _,r in X.iterrows() if ok(r[f'{y} 원본'])}
@@ -46,7 +46,7 @@ for y,p in P.items():
             s=l==c;R.append((c,int((s&A).sum()),int((s&B).sum()),r('Q25',s&B)-r('Q25',s&A),r('Q72',s&A)))
         L=pd.DataFrame(R,columns=['부서','nA','nB','gap','sat']);L.to_pickle('raw_l1.pkl')
 for y,o in out.items(): print(y);[print('  ',k,z) for k,z in o.items()]
-T=pd.read_csv('/Volumes/WD/Ai /프로젝트 2/Step1_문제발견/결과표/3_부서별_격차와_만족_123곳.csv').set_index('부서').join(L.set_index('부서'))
+T=pd.read_csv('../Step1_문제발견/결과표/3_부서별_격차와_만족_123곳.csv').set_index('부서').join(L.set_index('부서'))
 print('123곳 최대 차이',abs(T.격차-T.gap).max(),abs(T.Q72-T.sat).max(),len(T))
 E=T;g=set(E.nlargest(31,'gap').index);s=set(E.nsmallest(31,'sat').index);print('31곳 겹침',len(g&s),'10곳',set(E.nlargest(10,'gap').index)&set(E.nsmallest(10,'sat').index),'r',round(np.corrcoef(E.gap,E.sat)[0,1],3))
 c=set(ag[2022].기관)&set(ag[2023].기관)&set(ag[2024].기관);print('공통 기관',len(c))

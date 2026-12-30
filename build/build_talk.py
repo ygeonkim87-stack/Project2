@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import pandas as pd, json
-W="/Volumes/WD/Ai /프로젝트 2/Step1_문제발견/결과표/"
+W="../Step1_문제발견/결과표/"
 T=pd.read_csv(W+'1_문항별_격차_3개년.csv'); R=pd.read_csv(W+'3_부서별_격차와_만족_123곳.csv'); M=pd.read_csv(W+'6_회귀_관리자효과.csv'); O=pd.read_csv(W+'4_순위겹침.csv'); C=pd.read_csv(W+'5_상관.csv')
 lab={'Q25':'내가 부서 결정에 영향을 줄 수 있다','Q17':'성과 차이를 의미 있게 인정한다','Q88':'조직에 강한 애착을 느낀다','Q36':'건강·안전 위험에서 보호받는다','Q67':'업무 결정 참여에 만족한다','Q35':'좋은 결과를 낸 직원이 인정받는다','Q45':'편애·자의적 조치를 용인하지 않는다','Q72':'조직에 전반적으로 만족한다','Q47':'설문 결과가 개선에 쓰일 것이라 믿는다'}
 t=T[(T['범위']=='전체')&T['3년공통']].set_index(['문항','연도'])
@@ -18,11 +18,11 @@ V=pd.read_csv(W+'7_합본_회귀_부서123곳.csv'); mm=V.set_index(['문항','�
 regy={q:[[y]+[round(float(mm.loc[(q,y,'미상 포함'),k]),1) for k in ('그냥비교','맞춘뒤','하한','상한')]+[int(mm.loc[(q,y,'미상 포함'),'답변수']),round(float(mm.loc[(q,y,'모두 답한 사람'),'맞춘뒤']),1)] for y in (2022,2023,2024)] for q in ('Q25','Q17','Q88','Q45','Q72','Q47','Q50','Q44')}
 lis=[[y]+[round(float(t.loc[('Q50',y),k]),1) for k in ('실무자','관리자','격차')]+[round(float(t.loc[('Q50',y),'오즈비']),2)] for y in (2022,2023,2024)]
 # Step 2 숫자는 결과표에서 바로 가져온다
-U="/Volumes/WD/Ai /프로젝트 2/Step2_성과관리/결과표/";rd=lambda n:pd.read_csv(U+n+'.csv',encoding='utf-8-sig');Y=(2022,2023,2024);n1=lambda v:round(float(v)+1e-9,1);n2=lambda v:round(float(v),2)
+U="../Step2_성과관리/결과표/";rd=lambda n:pd.read_csv(U+n+'.csv',encoding='utf-8-sig');Y=(2022,2023,2024);n1=lambda v:round(float(v)+1e-9,1);n2=lambda v:round(float(v),2)
 a=rd('1_저성과자_이후').set_index(['대상','연도']);b=rd('2_방치여부별_긍정률').set_index(['대상','문항','연도']);o=rd('9_한가지만_고른사람').set_index(['답','연도']);x=rd('4_내인정x조직인정').set_index(['대상','나는인정','조직은구별','연도']);v=rd('5_회귀').set_index(['문항','모형','연도']);h6=rd('6_부서123곳_실무자');pk=rd('10_고르기_비교')
 two=lambda g,q,y:[n1(b.loc[(g,q,y),k]) for k in('방치','방치아님','차이')]
 t6=set(h6.nlargest(31,'방치').level1);nm6={r[0]:r[1] for r in dep};gp=lambda g,y:n1(100*x.loc[(g,1,0,y),'비중']/(x.loc[(g,1,0,y),'비중']+x.loc[(g,1,1,y),'비중']))
-KM=pd.read_csv('/Volumes/WD/Ai /프로젝트 2/챗봇_RAG/부서_한글이름.csv',dtype=str,encoding='utf-8-sig').set_index('코드')['한글이름']
+KM=pd.read_csv('../챗봇_RAG/부서_한글이름.csv',dtype=str,encoding='utf-8-sig').set_index('코드')['한글이름']
 M1='인적사항·직급·조직';WHO3=('전체','실무자','관리자');ON=['남아서 나아졌다','저성과자가 없다','내보냈다','스스로 떠났다','남아서 그대로다'];CR=[(1,1,'둘 다 그렇다'),(1,0,'내 인정만'),(0,1,'조직의 인정만'),(0,0,'둘 다 아니다')]
 s2=dict(q16={k:[n1(a.loc[('전체',y),c]) for y in Y] for k,c in dict(stay='방치_모름제외',none='없음',better='나아짐',removed='내보냄',left='스스로떠남').items()},
  q16g=[[g+' ('+l+')',[n1(a.loc[(g,y),c]) for y in Y]] for g in WHO3 for l,c in(('모름 제외','방치_모름제외'),('모름 포함','방치_모름포함'))]+[[g+' (모름 비율)',[n1(a.loc[(g,y),'모름']) for y in Y]] for g in WHO3],
@@ -50,16 +50,38 @@ s2.update(lk=[[g,[[y]+[n1(d23.loc[(g,y),k]) for k in('아니다','보통','그�
 py={y:rd(f'30_급여와인정_{y}').set_index(['급여만족','성과인정']) for y in Y};pr={y:rd(f'31_급여와인정_회귀_{y}').set_index(['결과','비교']) for y in Y};c32=rd('32_급여를_넣은_표준화계수').set_index('연도')
 s2.update(pay=[[[n1(py[y].loc[(a,b),'조직만족']) for b in('낮음','높음')] for a in('높음','낮음')] for y in Y],payT=[[a,b,n1(py[2024].loc[(a,b),'비중']),n1(py[2024].loc[(a,b),'조직만족']),n1(py[2024].loc[(a,b),'애착']),int(py[2024].loc[(a,b),'n'])] for a in('높음','보통','낮음') for b in('높음','보통','낮음')],
  payR=[[k,[[n1(pr[y].loc[('Q72',n),c]) for c in('차이','하한','상한')] for y in Y]] for k,n in(('인정','성과 인정 높음-낮음'),('급여','급여 만족 높음-낮음'))],cf5=[[n,[n2(c32.loc[y,k]) for y in Y]] for n,k in(('내가 받는 인정','Q69'),('공정성','Q45'),('급여 만족','Q71'),('우리 부서의 인정','Q17'),('‘그대로다’라고 답함','그대로'))])
-ad={y:pd.read_csv('/Volumes/WD/Ai /프로젝트 2/Step2_성과관리/결과표/33_조건추가_%d.csv'%y,encoding='utf-8-sig').set_index(['질문','모델']) for y in Y}
+ad={y:pd.read_csv('../Step2_성과관리/결과표/33_조건추가_%d.csv'%y,encoding='utf-8-sig').set_index(['질문','모델']) for y in Y}
 s2['adj']=[[n,[[n1(-ad[y].loc[(q,m),'차이']) for m in('기본','조건을 모두 추가, 빈칸 포함')] for y in Y]] for n,q in(('성과 인정','Q17'),('공정성','Q45'),('조직 만족','Q72'),('내가 받는 인정','Q69'),('애착','Q88'))]
+# Step 3 숫자
+U3="../Step3_일하는과정/결과표/";r3=lambda n:pd.read_csv(U3+n+'.csv',encoding='utf-8-sig')
+v1=r3('1_비율').set_index(['연도','대상','문항']);v2=r3('2_자율성x승인').set_index(['연도','대상','자율성','승인']);v3=r3('3_회귀').set_index(['연도','문항','모델']);v5=r3('5_업무량도_함께').set_index(['연도','대상','업무량','승인']);v6=r3('6_허가없이결정').set_index(['연도','허가없이결정']);v10=r3('10_모델비교_2024평가').set_index(['입력','모델']);v11=r3('11_표준화계수').set_index(['입력','학습']);v13=r3('13_부서_임계값').query("질문=='승인 절차'").set_index('기준미만');v14=r3('14_부서만족_예측오차').set_index('입력');v17=r3('18_같은사람_조건추가_소통까지');v19=r3('19_표준화계수_소통까지');dp=r3('7_부서123곳_실무자').sort_values('Q41');ch=r3('9_기관30곳_변화').sort_values('Q41');fr3=r3('16_안정성');fr3.columns=['c','v']
+B3=('좋음','보통','나쁨');YY=(2023,2024);G3=lambda a,c,q:n1(v2.loc[(2024,'전체',a,c),q]);ko.update({'GS01':'조달청 연방조달국','DD27':'미사일방어청','CM09':'해양대기청(NOAA)','HE02':'아동가족청','CM06':'국제무역청','DN02':'에너지부 기반시설 차관실','IN05':'지질조사국','NV25':'해군 시설공병사령부','TD01':'교통부 장관실','DD01':'국방부 워싱턴본부지원국','HSCI':'사이버·인프라보안청'})
+st3=set(fr3[fr3.v>=.95].c);LL={r.level1:(1 if r['낮은31_Q41'] else 0)+(2 if r['낮은31_Q72'] else 0) for _,r in dp.iterrows()};six=[('내가 받는 인정','내 인정'),('공정성','공정성'),('업무 결재','승인 절차'),('업무량','업무량'),('자율성','자율성'),('부서의 인정','부서의 인정')]
+nm3={'업무 결재':'Q41','자율성':'Q13','업무량이 적당하다':'Q5'};q3n=lambda t,c:[n1(v1.loc[(2024,c,t),'그렇다'])]
+s3=dict(r=dict(Q13=[n1(v1.loc[(y,'전체','Q13'),'그렇다']) for y in YY],Q41=[n1(v1.loc[(y,'전체','Q41'),'그렇다']) for y in YY],Q41n=n1(v1.loc[(2024,'전체','Q41'),'아니다'])),
+ rate=[[n,n1(v1.loc[(2023,'전체',q),'그렇다'])]+[n1(v1.loc[(2024,'전체',q),k]) for k in('그렇다','보통','아니다')] for n,q in(('일하는 방식을 스스로 정한다 (Q13)','Q13'),('허가 없이 결정할 수 있다 (Q14)','Q14'),('결재 절차가 일을 제때 끝내게 해 준다 (Q41)','Q41'),('업무량이 적당하다 (Q5)','Q5'),('새 아이디어를 업무에 반영한다 (Q30)','Q30'))],
+ g9=[[[G3(a,c,'Q72'),G3(a,c,'비중')] for c in B3] for a in B3],full=[[{'좋음':'높음','보통':'보통','나쁨':'낮음'}[a],{'좋음':'원활','보통':'보통','나쁨':'원활하지 않음'}[c]]+[G3(a,c,q) for q in('비중','Q72','Q88','Q30')]+[int(v2.loc[(2024,'전체',a,c),'n'])] for a in B3 for c in B3],
+ adj=[[[n1(r.차이),None if pd.isna(r.하한) else n1(r.하한),None if pd.isna(r.상한) else n1(r.상한)] for r in v17[v17.연도==y].itertuples()] for y in YY],
+ c4=[[r.질문,[n2(r[3]),n2(r[4])]] for r in v19[v19.입력==4].itertuples()],c7=[[r.질문,[n2(r[3]),n2(r[4])]] for r in v19[v19.입력==7].itertuples()],
+ thr=[[t,int(v13.loc[t,'고른곳']),int(v13.loc[t,'맞은곳']),n1(v13.loc[t,'정밀도']),n1(v13.loc[t,'재현율']),n2(v13.loc[t,'F1'])] for t in(50,55,60)],thrA=[[int(t)]+[int(r[k]) for k in('고른곳','맞은곳','헛걸음','놓친곳')]+[n1(r['정밀도']),n1(r['재현율']),n2(r['F1'])] for t,r in v13.iterrows()],
+ one=[[n,G3('좋음','나쁨',q),G3('나쁨','좋음',q)] for n,q in(('조직 만족','Q72'),('조직 애착','Q88'),('몰입 경험','EXI'),('새 아이디어 반영','Q30'))],four=[[n]+[G3(a,c,q) for a,c in(('좋음','좋음'),('좋음','나쁨'),('나쁨','좋음'),('나쁨','나쁨'))] for n,q in(('조직 만족','Q72'),('조직 애착','Q88'),('몰입 경험','EXI'),('새 아이디어 반영','Q30'))],
+ q14=[[n1(v6.loc[(2023,k),'비중_자율성안'])]+[n1(v6.loc[(2024,k),c]) for c in('비중_자율성안','승인절차좋음','Q72')] for k in B3],gr=[[n]+q3n(q,'실무자')+q3n(q,'관리자') for n,q in nm3.items()],
+ wl=[[n,n1(v5.loc[(2024,'전체',k,'좋음'),'Q72']),n1(v5.loc[(2024,'전체',k,'나쁨'),'Q72'])] for n,k in(('업무량이 적당하다','좋음'),('보통','보통'),('업무량이 많다','나쁨'))],
+ md=[[n,round(v10.loc[(6,k),'학습AUC'],3),round(v10.loc[(6,k),'평가AUC'],3)] for n,k in(('의사결정나무 (깊이 2)','의사결정나무 깊이 2'),('나무 (깊이 제한 없음)','의사결정나무 깊이 제한 없음'),('로지스틱 회귀','로지스틱 회귀'),('랜덤포레스트','랜덤포레스트 150그루'))],mdA=[[k,int(i),round(r['학습AUC'],3),round(r['평가AUC'],3),n1(100*r['정밀도']),n1(100*r['재현율']),n2(r['F1'])] for (i,k),r in v10.iterrows()],
+ dep=[[r.level1,ko.get(r.level1) or r['이름'],n1(r.Q41),n1(r.Q72),LL[r.level1],n1(r.Q17)] for _,r in dp.iterrows()],st=[ko.get(c) or c for c in dp.level1 if c in st3],
+ mae=[[n,n1(v14.loc[k,'평균오차'])] for n,k in(('평균으로만 예측','평균으로만'),('업무 결재','승인 절차'),('업무 결재, 자율성, 업무량','자율성, 승인, 업무량'),('성과 인정','성과 인정'),('성과 인정 + 업무 결재, 자율성, 업무량','성과 인정 + 자율성, 승인, 업무량'))],maeA=[[k,n1(r['평균오차']),n1(r['RMSE']),n2(r['R2'])] for k,r in v14.iterrows()],
+ chg=[[n,n1(ch.Q41.iloc[i:i+10].median()),n1(ch.Q72.iloc[i:i+10].median())] for n,i in(('결재가 많이 오른 10곳',20),('중간 10곳',10),('결재가 내려간 10곳',0))])
+s3['sum']=[['자율성이 높다']+[f'{v}%' for v in s3['r']['Q13']],['업무 결재가 원활하다']+[f'{v}%' for v in s3['r']['Q41']],['자율성이 높고 업무 결재가 원활한 사람의 만족']+[f"{n1(v2.loc[(y,'전체','좋음','좋음'),'Q72'])}%" for y in YY],['자율성이 높고 업무 결재가 원활하지 않은 사람의 만족']+[f"{n1(v2.loc[(y,'전체','좋음','나쁨'),'Q72'])}%" for y in YY],['조건을 모두 맞춘 차이']+[f'{s3["adj"][i][4][0]}%p' for i in(0,1)]]
+print({k:v for k,v in s3.items() if k not in('dep','full','mdA')},dp.Q72.min(),dp.Q72.max(),(ch.Q41.iloc[:10]<0).sum())
+print(s2['dd'],s2['rr'],s2['cf'],s2['rc'],s2['tr'])
 print('Step2',{k:s2[k] for k in('q16','gap3','cross','one')},[-v.loc[('Q17',M1,y),'맞춘뒤']/-v.loc[('Q17',M1,y),'그냥'] for y in Y],{q:s2['two'][q] for q in('Q45','Q69','Q72','Q88')},s2['gapg'],s2['reg']['Q17'],sum(r[4]==3 for r in s2['dep']))
-D=json.dumps(dict(s2=s2,lis=lis,regy=regy,trend=trend,rank=rank,reg=reg,dep=dep,ov=ov,cor=cor,cnt=cnt),ensure_ascii=False,separators=(',',':'))
+D=json.dumps(dict(s2=s2,s3=s3,lis=lis,regy=regy,trend=trend,rank=rank,reg=reg,dep=dep,ov=ov,cor=cor,cnt=cnt),ensure_ascii=False,separators=(',',':'))
 print(json.dumps(rank,ensure_ascii=False)); print(json.dumps(reg,ensure_ascii=False)); print(cor)
-h=open('talk_tpl.html').read(); assert h.count('/*STEP0*/')==1; h=h.replace('/*STEP0*/',open('block0.js').read()); assert h.count('/*STEP2*/')==1; h=h.replace('/*STEP2*/',open('block2.js').read()); assert h.count('/*CHANGES*/')==1; h=h.replace('/*CHANGES*/',open('changes.js').read()); assert h.count('/*DATA*/')==1
+h=open('talk_tpl.html').read(); assert h.count('/*STEP0*/')==1; h=h.replace('/*STEP0*/',open('block0.js').read()); assert h.count('/*STEP2*/')==1; h=h.replace('/*STEP2*/',open('block2.js').read()); assert h.count('/*STEP3*/')==1; h=h.replace('/*STEP3*/',open('block3.js').read()); assert h.count('/*CHANGES*/')==1; h=h.replace('/*CHANGES*/',open('changes.js').read()); assert h.count('/*DATA*/')==1
 h=h.replace('/*DATA*/','const D='+D+';')
 # 챗봇: 챗봇_RAG 폴더의 최신 자료를 발표 파일 안에 넣는다
 import re
-G='/Volumes/WD/Ai /프로젝트 2/챗봇_RAG/'; keep=('id','title','text','caution','source','screen','questions','keywords')
+G='../챗봇_RAG/'; keep=('id','title','text','caution','source','screen','questions','keywords')
 rag=[{k:v for k,v in json.loads(x).items() if k in keep} for x in open(G+'RAG_데이터.jsonl')]
 slides=set(re.findall(r"[,{]t:'((?:[^'\\\\]|\\\\.)*)'",h))|{x.replace("\\'","'") for x in re.findall(r"[,{]t:\"([^\"]*)\"",h)}
 miss={d['screen'] for d in rag if d['screen'] and d['screen'] not in slides}; print('챗봇 자료',len(rag),'발표에 없는 장 제목',miss)
