@@ -1,7 +1,7 @@
 [
  [
   "좋은 상사에게 맡겨둔 조직 문제",
-  "{g:0,c:'o',n:0,t:'좋은 상사에게 맡겨둔 조직 문제',h:t=>`<h1 style=\"font-size:${t?112:158}px\">좋은 상사에게<br>맡겨둔<br>조직 문제</h1><p class=\"end\" style=\"font-size:36px;font-weight:700\">김영건 · 김지윤 · ${T('ld0','김영철(팀장)')} · ${T('sp0','홍예지(발표자)')}</p><p style=\"font-size:44px;font-weight:650;margin-top:10px\">미국 연방공무원의 답 186만 건으로 보는 조직 진단</p>`,"
+  "{g:0,c:'o',n:0,t:'좋은 상사에게 맡겨둔 조직 문제',h:t=>`<h1 style=\"font-size:${t?112:158}px\">좋은 상사에게<br>맡겨둔<br>조직 문제</h1><p class=\"end\" style=\"font-size:36px;font-weight:700\">${T('ld0','김영철(팀장)')} · ${T('sp0','홍예지(발표자)')} · 김영건 · 김지윤</p><p style=\"font-size:44px;font-weight:650;margin-top:10px\">미국 연방공무원의 답 186만 건으로 보는 조직 진단</p>`,"
  ],
  [
   "원본과 모두 똑같았다",
