@@ -107,13 +107,18 @@ D=json.dumps(dict(bot=BOT,s2=s2,**({'s4':s4} if S4 else {}),s3=s3,lis=lis,regy=r
 print(json.dumps(rank,ensure_ascii=False)); print(json.dumps(reg,ensure_ascii=False)); print(cor)
 h=open('talk_tpl.html').read(); assert h.count('/*STEP0*/')==1; h=h.replace('/*STEP0*/',open('block0.js').read()); assert h.count('/*STEP2*/')==1; h=h.replace('/*STEP2*/',open('block2.js').read()); assert h.count('/*STEP3*/')==1; h=h.replace('/*STEP3*/',open('block3.js').read()); 
 if S4:
-    for x,y in (('const MN=MT.length','MT.push(...MT4);const MN=MT.length'),('RL.forEach(([a,b])=>{O(a).rel','RL.push(...RL4);RL.forEach(([a,b])=>{O(a).rel'),('합본 Step 0-3</p>','합본 Step 0-4</p>'),('<button data-jump="4">Step 3</button>','<button data-jump="4">Step 3</button><button data-jump="5">Step 4</button>'),('<title>합본 Step 0-3','<title>합본 Step 0-4'),('.g9{display:grid',open('block4b.css').read()+open('block0b.css').read()+".vz .g4{fill:#77776f}.q4{display:grid;gap:12px;margin-top:20px}.q4>div{display:grid;grid-template-columns:270px 1fr 1fr;gap:12px;align-items:center}.q4 .hd{font-size:34px;font-weight:700;text-align:center}.q4 b{font-size:40px;font-weight:750;letter-spacing:-.03em;line-height:1.25}.q4 i{font-style:normal;height:178px;display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;justify-content:center;font-size:108px;font-weight:850;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}.q4 i small{font-size:44px;letter-spacing:0}.q4 i em{flex-basis:100%;text-align:center;font-style:normal;font-size:28px;font-weight:600;letter-spacing:0;margin-top:10px}.q4 .k{background:#111;color:#fff}.q4 .m1{background:#dcdcd8;color:#111}.q4 .hot{background:#ff4f00;color:#111}.g9{display:grid")):
+    for x,y in (('const MN=MT.length','MT.push(...MT4);const MN=MT.length'),('RL.forEach(([a,b])=>{O(a).rel','RL.push(...RL4);RL.forEach(([a,b])=>{O(a).rel'),('합본 Step 0-3</p>','합본 Step 0-4</p>'),('<button data-jump="4">Step 3</button>','<button data-jump="4">Step 3</button><button data-jump="5">Step 4</button>'),('<title>합본 Step 0-3','<title>Step 0-4'),('.g9{display:grid',open('block4b.css').read()+open('block0b.css').read()+".vz .g4{fill:#77776f}.q4{display:grid;gap:12px;margin-top:20px}.q4>div{display:grid;grid-template-columns:270px 1fr 1fr;gap:12px;align-items:center}.q4 .hd{font-size:34px;font-weight:700;text-align:center}.q4 b{font-size:40px;font-weight:750;letter-spacing:-.03em;line-height:1.25}.q4 i{font-style:normal;height:178px;display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;justify-content:center;font-size:108px;font-weight:850;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}.q4 i small{font-size:44px;letter-spacing:0}.q4 i em{flex-basis:100%;text-align:center;font-style:normal;font-size:28px;font-weight:600;letter-spacing:0;margin-top:10px}.q4 .k{background:#111;color:#fff}.q4 .m1{background:#dcdcd8;color:#111}.q4 .hot{background:#ff4f00;color:#111}.g9{display:grid")):
         assert h.count(x)==1,(h.count(x),x); h=h.replace(x,y)
-    x='/* 본문에 나오는 장. 여기에'; assert h.count(x)==1; h=h.replace(x,open('block4.js').read().replace('/*STEP4B*/',open('block4b.js').read()).replace('만족','만\1족').replace('맞','맞\1')+x)
+    x='/* 본문에 나오는 장. 여기에'; assert h.count(x)==1; h=h.replace(x,open('block4.js').read().replace('만족','만\1족').replace('맞','맞\1')+x)
 
 if S4:
     from importlib.machinery import SourceFileLoader as SL
     M=SL('m','말투.py').load_module();i=h.index('/*CHANGES*/');h=M.talk(h);D=M.talk(D)
+    # 4인 통합 최종본의 장은 말투 규칙을 거치지 않고 그대로 넣는다
+    assert h.count('/*STEP4B*/')==1;h=h.replace('/*STEP4B*/',open('block4b.js').read())
+    for t,s in json.load(open('최종본_고침.json')):
+        l=h.split('\n');k=[i for i,x in enumerate(l) if re.match(r"\{(?:g:\d,)?c:'[^']*',n:\d,t:'"+re.escape(t)+"'",x)];assert len(k)==1,(t,k)
+        l[k[0]:k[0]+s.count('\n')+1]=s.split('\n');h='\n'.join(l)
 assert h.count('/*CHANGES*/')==1; h=h.replace('/*CHANGES*/',M.hist(open('changes.js').read()+open('changes4.js').read()) if S4 else open('changes.js').read()); assert h.count('/*DATA*/')==1
 h=h.replace('/*DATA*/','const D='+D+';')
 # 챗봇: 챗봇_RAG 폴더의 최신 자료를 발표 파일 안에 넣는다

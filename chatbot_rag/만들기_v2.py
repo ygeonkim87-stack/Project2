@@ -25,7 +25,9 @@ for k,(ti,t) in Q.items():
     for a,b in re.findall(r'^- \*\*(.+?)\*\*\s*(.+)$',t,re.M):QA.append(dict(q=z(a),a=yo(z(b)),s=k))
 left=[x['a'] for x in QA if '니다' in x['a']];print('말투가 남은 답',len(left),sorted({m for a in left for m in re.findall(r'\S+니다',a)})[:40])
 # --- 카드 ---
-C=[];ALL=main+qa+open(P+'../docs/데이터분석.md',encoding='utf-8').read()+open(P+'데이터/전처리_전후_비교.md',encoding='utf-8').read();nums=set(x.replace(',','') for x in re.findall(r'\d[\d,]*(?:\.\d+)?',ALL))
+C=[];ALL=main+qa+open(P+'../docs/데이터분석.md',encoding='utf-8').read()+open(P+'데이터/전처리_전후_비교.md',encoding='utf-8').read()+open(P+'../docs/Step4_정리.md',encoding='utf-8').read();nums=set(x.replace(',','') for x in re.findall(r'\d[\d,]*(?:\.\d+)?',ALL))
+# 최종본에서 그림으로만 보여 주는 값도 반올림해서 근거로 센다
+B4=re.findall(r'\d[\d,]*(?:\.\d+)?',open(P+'../build/block4b.js',encoding='utf-8').read());nums|={x.replace(',','') for x in B4}|{'%.1f'%float(x.replace(',','')) for x in B4 if '.' in x}
 OK={'68.5','186','200','100'};bad=[]
 X=json.load(open(P+'시험결과.json'));pc=lambda a,b:'%.1f'%(a/b*100);ai=X.get('ai')  # 챗봇 채점 결과는 카드의 {낱말} 자리에 들어간다
 F6=dict(asked=f"{X['asked']:,}",rate=pc(X['ok'],X['asked']),bn=X['blind'][0],brate=pc(X['blind'][1],X['blind'][0]),ai=f" 사이트의 AI에 물은 {ai[0]}개는 {pc(ai[1],ai[0])}%를 제대로 답했어요." if ai else '');nums|={str(v).replace(',','') for v in F6.values()}|({str(ai[0]),pc(ai[1],ai[0])} if ai else set())
