@@ -27,6 +27,7 @@ left=[x['a'] for x in QA if '니다' in x['a']];print('말투가 남은 답',len
 # --- 카드 ---
 C=[];ALL=main+qa+open(P+'../docs/데이터분석.md',encoding='utf-8').read()+open(P+'데이터/전처리_전후_비교.md',encoding='utf-8').read()+open(P+'../docs/Step4_정리.md',encoding='utf-8').read();nums=set(x.replace(',','') for x in re.findall(r'\d[\d,]*(?:\.\d+)?',ALL))
 # 최종본에서 그림으로만 보여 주는 값도 반올림해서 근거로 센다
+nums|=set(re.findall(r'\d+\.\d+',open(P+'답변표.json',encoding='utf-8').read()))  # 원본에서 센 숫자표
 B4=re.findall(r'\d[\d,]*(?:\.\d+)?',open(P+'../build/block4b.js',encoding='utf-8').read());nums|={x.replace(',','') for x in B4}|{'%.1f'%float(x.replace(',','')) for x in B4 if '.' in x}
 OK={'68.5','186','200','100'};bad=[]
 X=json.load(open(P+'시험결과.json'));pc=lambda a,b:'%.1f'%(a/b*100);ai=X.get('ai')  # 챗봇 채점 결과는 카드의 {낱말} 자리에 들어간다
