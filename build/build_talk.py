@@ -75,18 +75,58 @@ s3['sum']=[['자율성이 높다']+[f'{v}%' for v in s3['r']['Q13']],['업무 �
 print({k:v for k,v in s3.items() if k not in('dep','full','mdA')},dp.Q72.min(),dp.Q72.max(),(ch.Q41.iloc[:10]<0).sum())
 print(s2['dd'],s2['rr'],s2['cf'],s2['rc'],s2['tr'])
 print('Step2',{k:s2[k] for k in('q16','gap3','cross','one')},[-v.loc[('Q17',M1,y),'맞춘뒤']/-v.loc[('Q17',M1,y),'그냥'] for y in Y],{q:s2['two'][q] for q in('Q45','Q69','Q72','Q88')},s2['gapg'],s2['reg']['Q17'],sum(r[4]==3 for r in s2['dep']))
-D=json.dumps(dict(s2=s2,s3=s3,lis=lis,regy=regy,trend=trend,rank=rank,reg=reg,dep=dep,ov=ov,cor=cor,cnt=cnt),ensure_ascii=False,separators=(',',':'))
+# Step 4 숫자. Step 4 장을 넣는다
+import os
+S4=os.environ.get('TALK_STEP','4')=='4'
+if S4:
+    U4="../Step4_좋은상사/결과표/";R5=lambda o:{k:R5(v) for k,v in o.items()} if isinstance(o,dict) else [R5(v) for v in o] if isinstance(o,list) else round(o,5) if isinstance(o,float) else o
+    s4={k:R5(json.load(open(U4+f'최종_{k}.json'))) for k in('표','맞춤','모델')}
+    d4=pd.read_csv(U4+'6_부서123곳.csv',encoding='utf-8-sig').set_index('level1');med=d4['상사'].median();lw=d4['순위_Q72']<=31;hr=d4.loc['SZ04'];nm4=lambda c:ko.get(c) or KM.get(c) or d4.loc[c,'이름']
+    d5=pd.read_csv(U4+'20_부서_네영역.csv',encoding='utf-8-sig').set_index('level1');AC=['발언권','성과인정','업무결재','경영진','신뢰','만족'];tp=d5.sort_values('믿지만둘다안됨',ascending=False).head(8)
+    s4.update(med=n1(med),cor=n2(d4['상사'].corr(d4.Q72)),hit=int((lw&(d4['순위_상사']<=31)).sum()),hr=[n1(hr[k]) for k in('상사','Q72','Q17','Q41','신뢰자만족')],
+     dep=[[c,nm4(c),n1(r['상사']),n1(r.Q72),(3 if r['상사']>=med else 1) if lw[c] else 0,n1(r.Q17),n1(r.Q41),n1(r['신뢰자만족'])] for c,r in d4.iterrows()],
+     ar={**{c:[float(d5.loc[c,k]) for k in AC] for c in('DJBP','NV60')},'all':[s4['표']['실무자평균'][k] for k in AC]},dm=float(d5['믿지만둘다안됨'].median()),dl=[[nm4(c),float(r['믿지만둘다안됨']),float(r['하한']),float(r['상한']),c,int(r['해당']),int(r.n),float(r['상위8'])] for c,r in tp.iterrows()])
+    assert sum(d[4]==3 for d in s4['dep'])==2 and lw.sum()==31 and len(d5)==123
+    print('Step4',s4['ar'],s4['dl'])
+# 챗봇에 쌓인 자료의 수. 장이 들어 있는 파일로 단계를 나누므로, 새 단계를 더하면 저절로 늘어난다
+import glob,re
+def bot():
+    G='../챗봇_RAG/';V=json.load(open(G+'챗봇자료.json'));src=[('0','block0.js'),('1','talk_tpl.html'),('2','block2.js'),('3','block3.js'),('4',('block4.js','block4b.js')),('5','block5.js')];n={}
+    from importlib.machinery import SourceFileLoader as SL
+    M=SL('m','말투.py').load_module();T={}
+    for k,f in src:
+        for g in ([f] if isinstance(f,str) else f):
+            if os.path.exists(g):
+                for x in re.findall(r"[,{]t:'((?:[^'\\\\]|\\\\.)*)'",open(g).read()):T[x]=T[{**M.TITLE,**M.OLD4}.get(x,x)]=k
+    for c in V['cards']:
+        k='말' if c['id'][0]=='T' else T.get(c['t']);assert k,c['t'];n[k]=n.get(k,0)+1
+    X=json.load(open(G+'시험결과.json'));L=json.load(open(G+'학습모델.json'))
+    return dict(step=[[k,n[k]] for k in '012345' if k in n],word=n['말'],all=len(V['cards']),qa=len(V['qa']),gov=len(glob.glob(G+'공식자료_글/*.txt')) or 10,govc=len(V['off']['cards']),asked=X['asked'],ok=X['ok'],blind=X['blind'],ai=X.get('ai'),learn=L.get('n',0),cls=len(L['cls']),used=X.get('used'),rate=len(V['off']['rate']),sug=len(json.load(open(G+'제안질문.json'))) if os.path.exists(G+'제안질문.json') else 0)
+BOT=bot();print('챗봇',BOT)
+D=json.dumps(dict(bot=BOT,s2=s2,**({'s4':s4} if S4 else {}),s3=s3,lis=lis,regy=regy,trend=trend,rank=rank,reg=reg,dep=dep,ov=ov,cor=cor,cnt=cnt),ensure_ascii=False,separators=(',',':'))
 print(json.dumps(rank,ensure_ascii=False)); print(json.dumps(reg,ensure_ascii=False)); print(cor)
-h=open('talk_tpl.html').read(); assert h.count('/*STEP0*/')==1; h=h.replace('/*STEP0*/',open('block0.js').read()); assert h.count('/*STEP2*/')==1; h=h.replace('/*STEP2*/',open('block2.js').read()); assert h.count('/*STEP3*/')==1; h=h.replace('/*STEP3*/',open('block3.js').read()); assert h.count('/*CHANGES*/')==1; h=h.replace('/*CHANGES*/',open('changes.js').read()); assert h.count('/*DATA*/')==1
+h=open('talk_tpl.html').read(); assert h.count('/*STEP0*/')==1; h=h.replace('/*STEP0*/',open('block0.js').read()); assert h.count('/*STEP2*/')==1; h=h.replace('/*STEP2*/',open('block2.js').read()); assert h.count('/*STEP3*/')==1; h=h.replace('/*STEP3*/',open('block3.js').read()); 
+if S4:
+    for x,y in (('const MN=MT.length','MT.push(...MT4);const MN=MT.length'),('RL.forEach(([a,b])=>{O(a).rel','RL.push(...RL4);RL.forEach(([a,b])=>{O(a).rel'),('합본 Step 0-3</p>','합본 Step 0-4</p>'),('<button data-jump="4">Step 3</button>','<button data-jump="4">Step 3</button><button data-jump="5">Step 4</button>'),('<title>합본 Step 0-3','<title>합본 Step 0-4'),('.g9{display:grid',open('block4b.css').read()+open('block0b.css').read()+".vz .g4{fill:#77776f}.q4{display:grid;gap:12px;margin-top:20px}.q4>div{display:grid;grid-template-columns:270px 1fr 1fr;gap:12px;align-items:center}.q4 .hd{font-size:34px;font-weight:700;text-align:center}.q4 b{font-size:40px;font-weight:750;letter-spacing:-.03em;line-height:1.25}.q4 i{font-style:normal;height:178px;display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;justify-content:center;font-size:108px;font-weight:850;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}.q4 i small{font-size:44px;letter-spacing:0}.q4 i em{flex-basis:100%;text-align:center;font-style:normal;font-size:28px;font-weight:600;letter-spacing:0;margin-top:10px}.q4 .k{background:#111;color:#fff}.q4 .m1{background:#dcdcd8;color:#111}.q4 .hot{background:#ff4f00;color:#111}.g9{display:grid")):
+        assert h.count(x)==1,(h.count(x),x); h=h.replace(x,y)
+    x='/* 본문에 나오는 장. 여기에'; assert h.count(x)==1; h=h.replace(x,open('block4.js').read().replace('/*STEP4B*/',open('block4b.js').read()).replace('만족','만\1족').replace('맞','맞\1')+x)
+
+if S4:
+    from importlib.machinery import SourceFileLoader as SL
+    M=SL('m','말투.py').load_module();i=h.index('/*CHANGES*/');h=M.talk(h);D=M.talk(D)
+assert h.count('/*CHANGES*/')==1; h=h.replace('/*CHANGES*/',M.hist(open('changes.js').read()+open('changes4.js').read()) if S4 else open('changes.js').read()); assert h.count('/*DATA*/')==1
 h=h.replace('/*DATA*/','const D='+D+';')
 # 챗봇: 챗봇_RAG 폴더의 최신 자료를 발표 파일 안에 넣는다
 import re
 G='../챗봇_RAG/'; keep=('id','title','text','caution','source','screen','questions','keywords')
 rag=[{k:v for k,v in json.loads(x).items() if k in keep} for x in open(G+'RAG_데이터.jsonl')]
+
+if S4:
+    for x in rag:x['screen']={**M.TITLE,**M.OLD4}.get(x['screen'],x['screen'])
 slides=set(re.findall(r"[,{]t:'((?:[^'\\\\]|\\\\.)*)'",h))|{x.replace("\\'","'") for x in re.findall(r"[,{]t:\"([^\"]*)\"",h)}
 miss={d['screen'] for d in rag if d['screen'] and d['screen'] not in slides}; print('챗봇 자료',len(rag),'발표에 없는 장 제목',miss)
 V=json.load(open(G+'챗봇자료.json'))
-body=json.dumps(dict(cards=V['cards'],docs=V['docs'],qa=V['qa'],old=V['old'],off=V['off'],table=V['table'],data=rag,sense=json.load(open(G+'뜻낱말.json')),learn=json.load(open(G+'학습모델.json')),sa=json.load(open(G+'짧은답.json'))),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-js=''.join(open(G+n).read().split("if(typeof module")[0]+'\n' for n in ('검색.js','답.js','챗봇AI.js','뜻찾기.js','챗봇엔진.js'))+open('chat.js').read()
+body=json.dumps(dict(cards=V['cards'],docs=V['docs'],qa=V['qa'],old=V['old'],off=V['off'],table=V['table'],raw=V['raw'],sug=json.load(open(G+'제안질문.json')),data=rag,sense=json.load(open(G+'뜻낱말.json')),learn=json.load(open(G+'학습모델.json')),sa=json.load(open(G+'짧은답.json'))),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+js=''.join(open(G+n).read().split("if(typeof module")[0]+'\n' for n in ('검색.js','답.js','챗봇AI.js','뜻찾기.js','챗봇엔진.js','질문제안.js'))+open('chat.js').read()
 for a,b in (('/*CHATCSS*/',open('chat.css').read()),('<!--CHATHTML-->',open('chat.html').read().replace('/*RAGDATA*/',body)),('/*CHATJS*/',js)): assert h.count(a)==1,a; h=h.replace(a,b)
 open('talk.html','w').write(h)

@@ -11,7 +11,7 @@ def secs(x):
     return o
 M=secs(main);Q=secs(qa)
 # --- 말투: 합니다체를 해요체로 ---
-R=[('그렇습니다','그래요'),('넘습니다','넘어요'),('찾습니다','찾아요'),('듣습니다','들어요'),('닿습니다','닿아요'),('가깝습니다','가까워요'),('같아집니다','같아져요'),('놓칩니다','놓쳐요'),('다룹니다','다뤄요'),('들어갑니다','들어가요'),('부릅니다','불러요'),('빠집니다','빠져요'),('오릅니다','올라요'),('있습니다','있어요'),('없습니다','없어요'),('않습니다','않아요'),('같습니다','같아요'),('높습니다','높아요'),('낮습니다','낮아요'),('작습니다','작아요'),('많습니다','많아요'),('적습니다','적어요'),('맞습니다','맞아요'),('좋습니다','좋아요'),('남습니다','남아요'),('다릅니다','달라요'),('큽니다','커요'),('합니다','해요'),('됩니다','돼요'),('봅니다','봐요'),('줍니다','줘요'),('나옵니다','나와요'),('듭니다','들어요'),('납니다','나요'),('나뉩니다','나뉘어요'),('겹칩니다','겹쳐요'),('어렵습니다','어려워요'),('쉽습니다','쉬워요'),('아닙니다','아니에요'),('모릅니다','몰라요'),('따릅니다','따라요'),('드립니다','드려요'),('보입니다','보여요'),('쓰입니다','쓰여요'),('줄어듭니다','줄어들어요'),('갈립니다','갈려요'),('올립니다','올려요'),('맞춥니다','맞춰요'),('바뀝니다','바뀌어요'),('떨어집니다','떨어져요'),('커집니다','커져요'),('작아집니다','작아져요'),('낮아집니다','낮아져요'),('높아집니다','높아져요'),('사라집니다','사라져요'),('이어집니다','이어져요'),('달라집니다','달라져요'),('씁니다','써요'),('뺍니다','빼요'),('셉니다','세요'),('묻습니다','물어요'),('답합니다','답해요')]
+R=[('그렇습니다','그래요'),('읽습니다','읽어요'),('좋아집니다','좋아져요'),('넘습니다','넘어요'),('찾습니다','찾아요'),('듣습니다','들어요'),('닿습니다','닿아요'),('가깝습니다','가까워요'),('같아집니다','같아져요'),('놓칩니다','놓쳐요'),('다룹니다','다뤄요'),('들어갑니다','들어가요'),('부릅니다','불러요'),('빠집니다','빠져요'),('오릅니다','올라요'),('있습니다','있어요'),('없습니다','없어요'),('않습니다','않아요'),('같습니다','같아요'),('높습니다','높아요'),('낮습니다','낮아요'),('작습니다','작아요'),('많습니다','많아요'),('적습니다','적어요'),('맞습니다','맞아요'),('좋습니다','좋아요'),('남습니다','남아요'),('다릅니다','달라요'),('큽니다','커요'),('합니다','해요'),('됩니다','돼요'),('봅니다','봐요'),('줍니다','줘요'),('나옵니다','나와요'),('듭니다','들어요'),('납니다','나요'),('나뉩니다','나뉘어요'),('겹칩니다','겹쳐요'),('어렵습니다','어려워요'),('쉽습니다','쉬워요'),('아닙니다','아니에요'),('모릅니다','몰라요'),('따릅니다','따라요'),('드립니다','드려요'),('보입니다','보여요'),('쓰입니다','쓰여요'),('줄어듭니다','줄어들어요'),('갈립니다','갈려요'),('올립니다','올려요'),('맞춥니다','맞춰요'),('바뀝니다','바뀌어요'),('떨어집니다','떨어져요'),('커집니다','커져요'),('작아집니다','작아져요'),('낮아집니다','낮아져요'),('높아집니다','높아져요'),('사라집니다','사라져요'),('이어집니다','이어져요'),('달라집니다','달라져요'),('씁니다','써요'),('뺍니다','빼요'),('셉니다','세요'),('묻습니다','물어요'),('답합니다','답해요')]
 R.sort(key=lambda x:-len(x[0]))
 def yo(t):
     for a,b in R:t=t.replace(a,b)
@@ -25,9 +25,13 @@ for k,(ti,t) in Q.items():
     for a,b in re.findall(r'^- \*\*(.+?)\*\*\s*(.+)$',t,re.M):QA.append(dict(q=z(a),a=yo(z(b)),s=k))
 left=[x['a'] for x in QA if '니다' in x['a']];print('말투가 남은 답',len(left),sorted({m for a in left for m in re.findall(r'\S+니다',a)})[:40])
 # --- 카드 ---
-C=[];ALL=main+qa+open(P+'../docs/데이터분석.md',encoding='utf-8').read();nums=set(x.replace(',','') for x in re.findall(r'\d[\d,]*(?:\.\d+)?',ALL))
+C=[];ALL=main+qa+open(P+'../docs/데이터분석.md',encoding='utf-8').read()+open(P+'데이터/전처리_전후_비교.md',encoding='utf-8').read();nums=set(x.replace(',','') for x in re.findall(r'\d[\d,]*(?:\.\d+)?',ALL))
 OK={'68.5','186','200','100'};bad=[]
-for b in re.split(r'\n@',open(P+'원고/06_답카드.md',encoding='utf-8').read())[1:]:
+X=json.load(open(P+'시험결과.json'));pc=lambda a,b:'%.1f'%(a/b*100);ai=X.get('ai')  # 챗봇 채점 결과는 카드의 {낱말} 자리에 들어간다
+F6=dict(asked=f"{X['asked']:,}",rate=pc(X['ok'],X['asked']),bn=X['blind'][0],brate=pc(X['blind'][1],X['blind'][0]),ai=f" 사이트의 AI에 물은 {ai[0]}개는 {pc(ai[1],ai[0])}%를 제대로 답했어요." if ai else '');nums|={str(v).replace(',','') for v in F6.values()}|({str(ai[0]),pc(ai[1],ai[0])} if ai else set())
+CT=open(P+'원고/06_답카드.md',encoding='utf-8').read()
+for k,v in F6.items():CT=CT.replace('{%s}'%k,str(v))
+for b in re.split(r'\n@',CT)[1:]:
     L=b.strip().split('\n');h=L[0].split(' ',1);f={}
     for l in L[1:]:f[l[0]]=l[2:]
     k=h[0];sl=f.get('S',k);assert sl in M,(k,sl);c=dict(id=k,s=sl,t=h[1] if len(h)>1 else M[k][0],h=f['H'],d=f['D'],q=[x.strip() for x in f['Q'].split(' / ')])
@@ -48,7 +52,8 @@ assert all('apr' in d for d in T['dept'].values())
 json.dump(T,open(P+'답변표.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 old=[dict(q=x['q']+x.get('m',[]),e=x.get('e') or yo(x['a']),a=yo(x['a']),id=x['id']) for x in json.load(open(P+'짧은답.json',encoding='utf-8')) if x['id']!='P-01']
 # 공식 문서 카드 (공식자료_만들기.py가 만든다). STEP보다 뒤의 내용은 넣지 않는다
-STEP=3;OFF=json.load(open(P+'공식자료.json',encoding='utf-8'));OFF['cards']=[c for c in OFF['cards'] if c.get('n',0)<=STEP]
+STEP=4;OFF=json.load(open(P+'공식자료.json',encoding='utf-8'));OFF['cards']=[c for c in OFF['cards'] if c.get('n',0)<=STEP]
 if STEP<3:OFF['items']={k:v for k,v in OFF['items'].items() if k not in('Q13','Q14','Q40','Q41','Q60')}
-json.dump(dict(cards=C,qa=QA,docs=D,old=old,off=OFF,table=T),open(P+'챗봇자료.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+RAW=json.load(open(P+'데이터/전처리전후.json',encoding='utf-8'))  # 전처리 전 원본에서 센 답 개수와 전처리 뒤 비율
+json.dump(dict(cards=C,qa=QA,docs=D,old=old,off=OFF,table=T,raw=RAW),open(P+'챗봇자료.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print('카드',len(C),'예상 질문',len(QA),'발표 장',len(D),'이전 짧은 답',len(old),'질문 말',sum(len(c['q']) for c in C),'크기 KB',os.path.getsize(P+'챗봇자료.json')//1024)

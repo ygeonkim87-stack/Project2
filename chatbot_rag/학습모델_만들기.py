@@ -18,5 +18,5 @@ X=sp.hstack([sp.csr_matrix((v,(r,c)),shape=(len(D),len(G))),sp.csr_matrix(np.arr
 m=LogisticRegression(C=30,max_iter=1000).fit(X,y);U,s,V=np.linalg.svd(m.coef_,full_matrices=False);K=80;A=U[:,:K]*s[:K];B=V[:K]
 def q8(M):
     k=np.abs(M).max(1);k[k==0]=1;return base64.b64encode(np.round(M/k[:,None]*127).astype(np.int8).tobytes()).decode(),[float('%.5g'%(x/127)) for x in k]
-a,ak=q8(A);b,bk=q8(B);json.dump(dict(cls=list(m.classes_),k=K,grams='|'.join(G),idf=[round(x,2) for x in idf],a=a,ak=ak,b=b,bk=bk,c=[round(x,4) for x in m.intercept_]),open(P+'학습모델.json','w'),ensure_ascii=False,separators=(',',':'))
+a,ak=q8(A);b,bk=q8(B);json.dump(dict(n=len(D),cls=list(m.classes_),k=K,grams='|'.join(G),idf=[round(x,2) for x in idf],a=a,ak=ak,b=b,bk=bk,c=[round(x,4) for x in m.intercept_]),open(P+'학습모델.json','w'),ensure_ascii=False,separators=(',',':'))
 print('글자 조각',len(G),'남은 정보',round(float((s[:K]**2).sum()/(s**2).sum()),3),'크기 KB',os.path.getsize(P+'학습모델.json')//1024)
