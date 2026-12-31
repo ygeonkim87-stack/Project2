@@ -1,7 +1,7 @@
 [
  [
   "좋은 상사에게 맡겨둔 조직 문제",
-  "{g:0,c:'o',n:0,t:'좋은 상사에게 맡겨둔 조직 문제',h:t=>`<h1 style=\"font-size:${t?112:158}px\">좋은 상사에게<br>맡겨둔<br>조직 문제</h1><p class=\"end\" style=\"font-size:40px;font-weight:800\">Step 0-4</p><p style=\"font-size:28px;font-weight:650;margin-top:6px\">김영건 · 김지윤 · 김영철 · 홍예지</p><p style=\"font-size:44px;font-weight:650;margin-top:10px\">미국 연방공무원의 답 186만 건으로 보는 조직 진단</p>`,"
+  "{g:0,c:'o',n:0,t:'좋은 상사에게 맡겨둔 조직 문제',h:t=>`<h1 style=\"font-size:${t?112:158}px\">좋은 상사에게<br>맡겨둔<br>조직 문제</h1><p class=\"end\" style=\"font-size:36px;font-weight:700\">김영건 · 김지윤 · 김영철<b style=\"display:inline-block;background:#1257e0;color:#fff;font-weight:800;font-size:.82em;line-height:1;padding:.3em .5em;margin-left:.35em;vertical-align:.08em\">팀장</b> · 홍예지<b style=\"display:inline-block;background:#1257e0;color:#fff;font-weight:800;font-size:.82em;line-height:1;padding:.3em .5em;margin-left:.35em;vertical-align:.08em\">발표자</b></p><p style=\"font-size:44px;font-weight:650;margin-top:10px\">미국 연방공무원의 답 186만 건으로 보는 조직 진단</p>`,"
  ],
  [
   "원본과 모두 똑같았다",
