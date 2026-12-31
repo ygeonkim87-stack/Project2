@@ -13,3 +13,4 @@
 .rc.tall .pairs,.rc.tall .tri{grid-template-columns:1fr;gap:16px}.rc.tall .rbars>div{grid-template-columns:225px 1fr 180px;gap:18px}.rc.tall .rbars small{grid-column:2/-1}.rc.tall .tb4 td,.rc.tall .tb4 th{white-space:normal;font-size:21px}.rc.tall .rcnote{font-size:30px}.rc.tall #fe4box svg{margin:22px 0}.rc.tall .tri b{font-size:32px}
 #rel [data-page="116"],#rel [data-page="117"],#rel [data-page="102"].xRC,#rel [data-page="103"].xRC,.rcLink{color:#ae3700!important;background:#fff0df!important;font-weight:750!important}
 .rc .rbars>div{grid-template-columns:260px 1fr 240px 240px}.rc .rbars strong,.rc .rbars small{white-space:nowrap}
+.term[data-t=ld0]:not(.open),.term[data-t=sp0]:not(.open){color:#0a2ba6}

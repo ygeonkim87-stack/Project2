@@ -1,3 +1,4 @@
+Object.assign(W,{ld0:['팀장','김영철. 팀을 이끄는 사람.'],sp0:['발표자','홍예지. 발표를 맡은 사람.']});
 /* Step 4 마지막본(교차검증 보완). 받은 그대로 */
 const rcN=S.length-MN+1,rcEnd=rcN+1,rcBase=S.length;
 const rcA=n=>S[MN+n-1];
