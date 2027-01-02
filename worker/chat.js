@@ -70,7 +70,7 @@ export const planRead = (text, depts, acts, q) => {
   const m = String(text).match(/\{[\s\S]*\}/); if (!m) return null;
   let j; try { j = JSON.parse(m[0]); } catch { return null; }
   const bare = (v) => String(v ?? '').replace(/[\s·.]/g, ''), one = (v, list) => (bare(v) && list.find((x) => bare(x) === bare(v))) || '', num = (v) => (Number.isFinite(+v) && +v > 0 ? Math.round(+v) : 0), i = j.idea && typeof j.idea === 'object' ? j.idea : {};
-  return { raw: clean(j.area, 30), dept: one(j.dept, depts), area: one(j.area, AREAS) || (/성과|인정/.test(bare(j.area)) ? '성과 관리' : /결재|과정/.test(bare(j.area)) ? '일하는 과정' : ''), have: /^없/.test(clean(j.have, 40)) && !/없|안 ?하/.test(q) ? '' : clean(j.have, 40), want: SAID[j.want]?.test(q) ? j.want : '', action: one(j.action, acts), people: num(j.people), days: num(j.days), idea: { what: clean(i.what, 60), who: clean(i.who, 20), watch: clean(i.watch, 40), risk: clean(i.risk, 40) }, ask: /골라|고를|하자|바꿔/.test(q) ? '' : one(j.ask, ASKS) };
+  return { v: 2, dept: one(j.dept, depts), area: one(j.area, AREAS) || (/성과|인정/.test(bare(j.area)) ? '성과 관리' : /결재|과정/.test(bare(j.area)) ? '일하는 과정' : ''), have: /^없/.test(clean(j.have, 40)) && !/^\s*(없|아니)|(제도|그런|이런|따로|아직|지금|현재)[^.]{0,10}(없|안 ?하)/.test(q) ? '' : clean(j.have, 40), want: SAID[j.want]?.test(q) ? j.want : '', action: one(j.action, acts), people: num(j.people), days: num(j.days), idea: { what: clean(i.what, 60), who: clean(i.who, 20), watch: clean(i.watch, 40), risk: clean(i.risk, 40) }, ask: /골라|고를|하자|바꿔/.test(q) ? '' : one(j.ask, ASKS) };
 };
 const plan = async (b, q, w) => {
   const depts = names(b.depts, 130), acts = names(b.acts, 40), n = b.now || {};
