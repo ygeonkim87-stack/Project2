@@ -203,7 +203,7 @@ function chatEngine(R,legacy,sense){
     if(/(팀장|관리자|상사|리더|매니저)(으로서|로서|이라면|라면|가|는|은)?(내가|나는)?.{0,4}(할일|뭘해야|뭐해야|무엇을해야|어떻게해야)/.test(n))return C('T16');
     // 인사와 사용법
     if(/^(안녕|하이|헬로|hi|hello|반가|처음뵙)/i.test(n)&&n.length<=12)return say('안녕하세요! 이 발표의 분석 결과를 쉽게 알려 드려요.','궁금한 것을 편하게 물어보세요. 이어서 물어도 돼요.',['발표 전체를 요약해줘','핵심 숫자만 알려줘','Step 0을 설명해줘']);
-    if(/^(고마|감사|땡큐|수고|잘했|굿|좋아요?$|최고)/.test(n)&&n.length<=14)return say('도움이 됐다니 다행이에요.','더 궁금한 것이 있으면 이어서 물어보세요.',[]);
+    if(/^(고마|감사|땡큐|수고|잘했|굿|좋아요?$|최고)/.test(n)&&n.length<=14&&!/카드|\?|도움|점수|부서|효과/.test(n))return say('도움이 됐다니 다행이에요.','더 궁금한 것이 있으면 이어서 물어보세요.',[]);
     if(/(뭘|무엇을|뭐를?|어떤걸|어떤것을?|어떤질문을?)(물어|질문|할수있|해도)|사용법|(어떻게|뭐라고)(물어|써|사용)|도움말|무슨기능/.test(n)&&n.length<=20&&!/물어보라|먼저|부서|직원|제안|면담/.test(n))return say('숫자, 이유, 장의 내용, 용어를 물어볼 수 있어요.','“7장 설명해줘”, “더 쉽게 말해줘”처럼 말해도 돼요. 최근 다섯 번의 대화를 기억해요.',['7장 설명해줘','발언권과 업무 결재를 비교해줘','발표 전체를 요약해줘']);
     if(/^(너|넌|너는|이거|혹시)*(ai|인공지능|챗봇|사람)(이니|니|야|인가요?|이야|이에요|맞아|맞지|맞나요?)$/i.test(n)&&n.length<=12)return say(/사람/.test(n)?'아니요, 발표에서 분석한 결과를 알려 주는 AI 챗봇이에요.':'네, 발표 자료와 공식 문서를 읽고 답하는 AI 챗봇이에요.','숫자는 자료에 있는 것만 써요. 그래도 틀릴 수 있으니 근거를 함께 확인해 주세요.',TIPS);
     return null};
@@ -244,7 +244,7 @@ function chatEngine(R,legacy,sense){
     if(/너.{0,4}(사람|로봇|ai|지피티|gpt)|사람이야|챗지피티|챗gpt|gpt/i.test(n))return S('저는 사람이 아니라, 이 발표를 안내하는 챗봇이에요.','발표 자료에서 답을 찾고, Claude Haiku 5.5가 쉬운 말로 써요.',['챗봇은 어떻게 만들었어?','결론이 뭐야?']);
     if(/짜증|힘들|속상|우울|스트레스|그만두|관두|퇴사|화나|지쳐|지쳤|싫어/.test(n))return S('많이 힘드셨겠어요.','제가 사정을 풀어 드릴 수는 없지만, 혼자만 그런 것은 아니에요. 설문에서는 상사를 믿지 않는 실무자 중 조직에 만족한 사람이 16.7%였어요.',['상사가 별로면 만족도가 어때?','상사가 좋아도 불만인 사람은?']);
     if(/바보|멍청|못하|구려|별로|재미없|쓸모없|시끄|꺼져|쓰레기|거짓말/.test(n))return S('답이 마음에 안 드셨군요. 미안해요.','어떤 점이 이상했는지 적어 주시면 다시 찾아볼게요. 숫자는 답 아래의 ‘자세히’에서 확인할 수 있어요.');
-    if(/^(안녕|하이|hi|hello|반가|고마|감사|수고|잘했|최고|사랑해|좋아해)/i.test(n))return S(/고마|감사|수고|잘했|최고/.test(n)?'도움이 됐다니 다행이에요.':/사랑|좋아/.test(n)?'고마워요. 저는 발표 이야기를 할 때 가장 잘해요.':'안녕하세요. 이 발표를 안내하는 챗봇이에요.','궁금한 것을 편하게 물어보세요.');
+    if(/^(안녕|하이|hi|hello|반가|고마|감사|수고|잘했|최고|사랑해|좋아해)/i.test(n)&&!/카드|도움|점수|부서|효과/.test(n))return S(/고마|감사|수고|잘했|최고/.test(n)?'도움이 됐다니 다행이에요.':/사랑|좋아/.test(n)?'고마워요. 저는 발표 이야기를 할 때 가장 잘해요.':'안녕하세요. 이 발표를 안내하는 챗봇이에요.','궁금한 것을 편하게 물어보세요.');
     if(/영어로|일본어로|중국어로|번역/.test(n))return S('저는 한국어로만 답할 수 있어요.','쉬운 한국어로 다시 설명해 드릴 수는 있어요.');
     if(/누구(야|예요|지|니|냐|인가요)?$/.test(n))return S('사람에 대한 설명은 이 자료에 없어요.','팀장, 발표자, 팀원의 이름은 표지에 적혀 있어요.');
     if(/코드|짜줘|시한편|소설|노래|[0-9]+[+*x×-][0-9]+/.test(n))return S('저는 발표를 안내하는 일만 할 수 있어요.','발표에 쓴 방법이나 결과는 쉽게 설명해 드릴게요.',['회귀분석이 뭐야?','결론이 뭐야?']);
@@ -257,7 +257,7 @@ function chatEngine(R,legacy,sense){
   const settle=(r,x,q)=>{const iff=/(으면|면|다면|라면) .*(올라|오르|오를|떨어|좋아|나빠|높아|낮아)/.test(String(q||''));const t=(r.tips&&r.tips.length?r.tips:r.card&&(r.score||0)>.4?r.card.q.slice(0,2).map(q=>q+'?'):TIPS).slice(0,3);if(x){if(r.kind==='num'&&!r.loose&&!iff&&/알 ?수 ?없|없어요|나와 ?있지 ?않/.test(x.h))return r;if(x.kind!=='none')return x;return near1(r)?r:{...x,h:'이 질문의 답은 분석 자료에 없어요.',d:'비슷한 것은 물어볼 수 있어요.',tips:t}}return near1(r)||r.kind==='none'||r.kind==='off'?r:out('none',{h:'딱 맞는 답을 찾지 못했어요.',d:'조금 다르게 물어봐 주시거나, 이런 것을 물어보세요.',tips:t})};
   // AI가 발표 밖의 말이라고 읽었을 때: 정해진 답이나 계산한 답이 뚜렷할 때만 그것을 쓴다
   const outside=(q,slide)=>{if(CARE.test(q)||SECRET.test(String(q).replace(/\s/g,'')))return odd(q);const o=odd(q);if(!o.dflt)return o;const k=snap(),x=route(q,slide);if(x&&x.sure!==false&&(x.step||x.calc||x.five||x.kind==='off'||x.kind==='none'&&!/딱 맞는/.test(x.h)||(x.score||0)>=.9))return x;back(k);return odd(q)};
-  const MIX=typeof chatMix==='function'?chatMix(R.cube,R.table,R.plan):()=>null,mixed=(q,f)=>{const m=mem[mem.length-1],x=(z=>z&&{...z,five:true})(chatMix.five&&chatMix.five(f||q))||MIX(f||q,m&&m.r.calc);if(!x)return null;const r={...out('num',x),sure:true};mem.push({q,full:f||q,r,org:orgIn(f||q),said:orgIn(f||q)});if(mem.length>KEEP)mem.shift();return r};
+  const MIX=typeof chatMix==='function'?chatMix(R.cube,R.table,R.plan):()=>null,mixed=(q,f)=>{const m=mem[mem.length-1];if(!f&&m&&m.r.five&&/배우|배울|배워|본받/.test(q)&&q.length<=16&&!orgIn(q)){const d=Object.values(R.table.dept).map(z=>z.n).filter(z=>(m.r.h||'').includes(z.replace(/\(.*$/,'')))[0];if(d)f=d.replace(/\(.*$/,'')+'은 '+q}const x=(z=>z&&{...z,five:true})(chatMix.five&&chatMix.five(f||q))||MIX(f||q,m&&m.r.calc);if(!x)return null;const r={...out('num',x),sure:true};mem.push({q,full:f||q,r,org:orgIn(f||q),said:orgIn(f||q)});if(mem.length>KEEP)mem.shift();return r};
   const snap=()=>[mem.slice(),last,legacy.keep()],back=s=>{mem=s[0];last=s[1];legacy.back(s[2])};
   // 무슨 뜻인지 애매하면 앞의 답을 되풀이하지 않고 되묻는다. 사이트에서는 AI가 앞 대화와 함께 먼저 읽는다
   const askBack=(q,m)=>{const me=(m.full.match(METRIC)||[])[0],t=m.r.count?['그중 남성은 몇 명이야?','2022년은 몇 명이야?','응답률은?']:m.r.gc?[`${gn(m.r.gc.g)} 만족은 몇 %야?`,'2022년은?','나머지는?']:m.r.kind==='num'&&me?[`남성 ${me}은?`,`2022년 ${me}은?`,'확실해?']:m.r.card?[...m.r.card.q.filter(x=>x!==m.full).slice(0,2),'근거는?']:TIPS;return out('none',{h:`‘${q.replace(/[?.! ]+$/,'')}’만으로는 무엇을 묻는지 모르겠어요.`,d:`방금 이야기한 ‘${m.full.replace(/[?.! ]+$/,'')}’에 이어서 묻는 건가요? 이런 뜻이면 눌러 주세요.`,tips:t,ask:true,sure:false})};
