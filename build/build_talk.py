@@ -119,6 +119,12 @@ if S5:
     s5.update(icc=[rr(g5['icc'][k]) for k in K5+['모름']],evt=[rr(v) for v in g5['trust']],evq={k:rr(v) for k,v in g5['q'].items()},
         ev={r['이름']:[[r.get(k+'_세부',''),rr(r.get(k+'_세부유지',0)),rr(r.get(k+'_세부비율',0)),r[k+'_경력'],rr(r[k+'_경력비율']),rr(r[k+'_나머지비율']),rr(r[k+'_믿는']),r[k+'_배울곳'],rr(r[k+'_배울비율'])] for k in K5+['모름']] for _,r in p5.iterrows()})
     assert set(s5['ev'])==set(x5['이름'])
+    # 세부 질문을 하나로 정한 칸은, 같은 질문으로 다시 찾은 배울 곳을 뒤에 붙인다 (10번째 곳, 11번째 비율)
+    m5=pd.read_csv(S5D+'11_배울곳_세부질문.csv',encoding='utf-8-sig').fillna('').set_index('이름')
+    for n,L in s5['ev'].items():
+        for k,x in zip(K5,L):
+            if x[1]>=80 and x[0]!={'소통':'Q25','성과 관리':'Q17','일하는 과정':'Q41'}.get(k):x+=[m5.loc[n,x[0]+'_곳'],rr(m5.loc[n,x[0]+'_비율'])]
+    s5['pop']={r['이름']:round(float(r['실무자_추정'])) for _,r in pd.read_csv(S5D+'12_실무자수_추정.csv',encoding='utf-8-sig').iterrows()}
     q9=pd.read_csv(S5D+'9_세부질문_부서123곳.csv',encoding='utf-8-sig').set_index('이름');sq=json.load(open(S5D+'세부질문_흩어짐.json'));s5['how']=json.load(open(S5D+'10_계산과정.json'));s5.update(sqn=list(q9.columns),sqd=[rr(sq[c]) for c in q9.columns],sq={n:[rr(v) for v in r] for n,r in zip(q9.index,q9.values)})
 BOT=bot();print('챗봇',BOT)
 D=json.dumps(dict(bot=BOT,s2=s2,**({'s4':s4} if S4 else {}),**({'s5':s5} if S5 else {}),s3=s3,lis=lis,regy=regy,trend=trend,rank=rank,reg=reg,dep=dep,ov=ov,cor=cor,cnt=cnt),ensure_ascii=False,separators=(',',':'))
@@ -138,7 +144,18 @@ if S4:
         assert h.count(x)>=1,(h.count(x),x[:60]);h=h.replace(x,y,1)
     if S5:
         for x,y in (('MT.push(...MT4);','MT.push(...MT4,...MT5);'),('RL.push(...RL4);','RL.push(...RL4,...RL5a);'),('<button data-jump="5">Step 4</button>','<button data-jump="5">Step 4</button><button data-jump="6">Step 5</button>'),('<title>Step 0-4','<title>Step 0-5')):assert h.count(x)==1,x;h=h.replace(x,y)
-        i=h.index('\n',h.index('const MT4=S4.slice'));a,b=open('block5.js').read().replace('/*제안봇*/',open('block5_제안봇.js').read().replace('/*할일*/',open('block5_할일.js').read().replace('const EV5','EV5',1)).replace('/*실무*/',open('block5_실무.js').read())).split('/*===*/');b5tail=b.strip();h=h[:i+1]+a+h[i+1:];assert h.count('/*S5B*/')==1;h=h.replace('/*S5B*/',b)
+        _T=json.load(open('../챗봇_RAG/답변표.json',encoding='utf-8'));DPN,AGN=_T['dept'],_T['ag']
+        # 123곳 표: 발표의 Step마다 확인한 것. 모두 2024년 실무자가 ‘그렇다’고 답한 비율(관리자 발언권과 차이, ‘그대로다’만 다름)
+        _C=json.load(open('../챗봇_RAG/계산표.json',encoding='utf-8'));_W='../'
+        _q=lambda r,q:(lambda v:None if v<0 else v/10)(r[1+2*_C['it'].index(q)]);_st=pd.read_csv(_W+'Step2_성과관리/결과표/6_부서123곳_실무자.csv',encoding='utf-8-sig').set_index('level1')['방치'];_id=pd.read_csv(_W+'Step3_일하는과정/결과표/24_부서123곳_결재와새아이디어.csv',encoding='utf-8-sig',index_col=0)['Q30']
+        _b1=pd.read_csv(_W+'Step2_성과관리/결과표/1_저성과자_이후.csv',encoding='utf-8-sig').set_index(['연도','대상']).loc[(2024,'실무자'),'방치_모름제외'];_b3=pd.read_csv(_W+'Step3_일하는과정/결과표/1_비율.csv',encoding='utf-8-sig').set_index(['연도','대상','문항']).loc[(2024,'실무자','Q30'),'그렇다']
+        def _row(a,b,c,stay,idea,gap=None):
+            v=[_q(a,'Q50'),_q(a,'Q25'),_q(b,'Q25'),None,_q(a,'Q88'),_q(a,'Q17'),_q(a,'Q69'),_q(a,'Q45'),_q(a,'Q71'),stay,_q(a,'Q41'),_q(a,'Q13'),_q(a,'Q60'),_q(a,'Q5'),idea,_q(a,'Q52'),_q(a,'L'),_q(c,'Q72'),_q(c,'Q17'),_q(c,'Q41')]
+            if v[1] is not None and v[2] is not None:v[3]=v[2]-v[1] if gap is None else gap
+            return [None if x is None else round(float(x),1) for x in v]
+        AG5J=json.dumps({v['n']:[AGN[v['ag']]['n'],v.get('en') or '',v.get('voicem'),v.get('voice'),_row(_C['d'][k]['SA'],_C['d'][k]['SB'],_C['cd'][k],_st[k],_id[k],v.get('gap'))] for k,v in DPN.items()},ensure_ascii=False,separators=(',',':'))
+        AV5J=json.dumps([_q(_C['g']['SA'][2],'Q72')]+_row(_C['g']['SA'][2],_C['g']['SB'][2],_C['c']['Q52PSA'][2],_b1,_b3))
+        i=h.index('\n',h.index('const MT4=S4.slice'));a,b=open('block5.js').read().replace('/*제안봇*/',open('block5_제안봇.js').read().replace('/*할일*/',open('block5_할일.js').read().replace('const EV5','EV5',1)).replace('/*실무*/',open('block5_실무.js').read()).replace('/*담당자*/',open('block5_담당자.js').read().replace('/*AG5*/{}',AG5J).replace('/*AW5*/[]',AV5J))).split('/*===*/');b5tail=b.strip();h=h[:i+1]+a+h[i+1:];assert h.count('/*S5B*/')==1;h=h.replace('/*S5B*/',b)
     for t,s in json.load(open('최종본_고침.json')):
         l=h.split('\n');k=[i for i,x in enumerate(l) if re.match(r"\{(?:g:\d,)?c:'[^']*',n:\d,t:'"+re.escape(t)+"'",x)];assert len(k)==1,(t,k)
         l[k[0]:k[0]+s.count('\n')+1]=s.split('\n');h='\n'.join(l)
@@ -149,7 +166,7 @@ if S5:
     for x,y in (('MT.push(...MT4,...MT5);','MT.push(...MT4,...MT5);const MV5='+J(mv['옮길 장'])+';MV5.forEach(r=>{const k=MT.indexOf(r[0]);if(k<0)throw Error(r[0]);MT.splice(k,1)});{const c=\'묻는 말에 답하는 챗봇도 만들었다\',k=MT.indexOf(c);MT.splice(k,1);MT.splice(MT.indexOf(\'챗봇과 이야기하면, 제안서가 나온다\'),0,c)}'),
         ('{const m=MT.map(O),','MV5.forEach(r=>{r[2]=O(r[0]);S.splice(S.indexOf(r[2]),1)});'+J(mv['덧붙일 말'])+".forEach(([t,a])=>{const y=O(t).say,k=y.length-1;y[k]=y[k].replace(/”$/,a+'”');if(!y[k].includes(a))throw Error(t)});{const m=MT.map(O),"),
         ('RL.push(...RL4,...RL5a);',"RL.push(...RL4,...RL5a);MV5.forEach(([t,p])=>{const i=RL.findIndex(r=>r[0]===t);if(i>=0){const a=RL.splice(i,1)[0][1],q=RL.find(r=>r[0]===p);q?q[1].push(...a.filter(x=>!q[1].includes(x))):RL.push([p,a])}});"),
-        (b5tail,b5tail+"\nMV5.forEach(([t,p,x])=>{x.ap=1;S.push(x);const o=O(p);o.rel=[...(o.rel||[]),S.length-1];const l=RL.find(r=>r[0]===p);l?l[1].push(t):RL.push([p,[t]])});\n"+"O('묻는 말에 답하는 챗봇도 만들었다').g=6;\n"+open('block5_고침.js').read()+open('block5_고침2.js').read())):
+        (b5tail,b5tail+"\nMV5.forEach(([t,p,x])=>{x.ap=1;S.push(x);const o=O(p);o.rel=[...(o.rel||[]),S.length-1];const l=RL.find(r=>r[0]===p);l?l[1].push(t):RL.push([p,[t]])});\n"+"O('묻는 말에 답하는 챗봇도 만들었다').g=6;\n"+open('block5_고침.js').read()+open('block5_고침2.js').read()+open('block5_고침3.js').read())):
         assert h.count(x)==1,(h.count(x),x[:60]);h=h.replace(x,y)
     a="for(const b of sg.querySelectorAll('.term'))";assert h.count(a)==1;h=h.replace(a,a.replace("'.term'","'.term:not(.hw5)'"))  # 숫자는 바로 누를 때만
     a='</style>\n';h=h.replace(a,'.term.hw5,.k .term.hw5{color:inherit;text-decoration-color:currentColor;text-decoration-thickness:.05em;text-underline-offset:.14em;letter-spacing:inherit}.term.hw5.open{color:#fff}'+a,1)
@@ -157,7 +174,7 @@ if S5:
         for x,y in mv['번호']:z=z.replace(x,y)
         return z
     h=num(h)
-    for x,y in (("['A52','실무자 (Q52)'],['ALL52','전체 A+B (Q52)'],['ALLEEI','전체 (EEI-Sup)'],['A54','실무자 (Q54)']","['A52','실무자'],['ALL52','관리자까지'],['ALLEEI','상사 질문 평균'],['A54','상사 업무 평가']"),):assert h.count(x)==1,x;h=h.replace(x,y)
+    for x,y in (("['A52','실무자 (Q52)'],['ALL52','전체 A+B (Q52)'],['ALLEEI','전체 (EEI-Sup)'],['A54','실무자 (Q54)']","['A52','실무자'],['ALL52','전체 응답자'],['ALLEEI','상사 질문 평균'],['A54','상사 업무 평가']"),):assert h.count(x)==1,x;h=h.replace(x,y)
     for x,y in (('현재 Step 4까지의 내용입니다.','Step 0부터 5까지의 내용입니다.'),('Step 4 좋은 상사의 한계','Step 4 좋은 상사의 한계 → Step 5 부서별 제안')):
         assert h.count(x)>=1,x;h=h.replace(x,y)
 h=h.replace('/*DATA*/','const D='+D+';')
@@ -171,11 +188,11 @@ if S4:
 slides=set(re.findall(r"[,{]t:'((?:[^'\\\\]|\\\\.)*)'",h))|{x.replace("\\'","'") for x in re.findall(r"[,{]t:\"([^\"]*)\"",h)}
 slides|=set(re.findall(r"(?:rcTitle\d+|rc64\.t)='([^']*)'",open('block4c.js').read()));miss={d['screen'] for d in rag if d['screen'] and d['screen'] not in slides}; print('챗봇 자료',len(rag),'발표에 없는 장 제목',miss)
 V=json.load(open(G+'챗봇자료.json'))
-body=json.dumps(dict(cards=V['cards'],docs=V['docs'],qa=V['qa'],old=V['old'],off=V['off'],table=V['table'],raw=V['raw'],sug=json.load(open(G+'제안질문.json')),data=rag,sense=json.load(open(G+'뜻낱말.json')),learn=json.load(open(G+'학습모델.json')),sa=json.load(open(G+'짧은답.json'))),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+body=json.dumps(dict(cards=V['cards'],docs=V['docs'],qa=V['qa'],old=V['old'],off=V['off'],table=V['table'],raw=V['raw'],cube=V['cube'],sug=json.load(open(G+'제안질문.json')),data=rag,sense=json.load(open(G+'뜻낱말.json')),learn=json.load(open(G+'학습모델.json')),sa=json.load(open(G+'짧은답.json'))),ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
 if S5:  # 초안의 챗봇 자료에서도 부록의 이름과 틀린 숫자를 같은 말로 고친다
     for x,y in json.load(open('block5_챗봇말.json',encoding='utf-8')):
-        body,k=re.subn(x,lambda m:y,body);assert k,x
-js=''.join(open(G+n).read().split("if(typeof module")[0]+'\n' for n in ('검색.js','답.js','챗봇AI.js','뜻찾기.js','챗봇엔진.js','질문제안.js'))+open('chat.js').read()
+        body=re.sub(x,lambda m:y,body)  # 챗봇 자료를 만들 때 이미 고친 말도 있다
+js=''.join(open(G+n).read().split("if(typeof module")[0]+'\n' for n in ('검색.js','답.js','챗봇AI.js','뜻찾기.js','섞어계산.js','챗봇엔진.js','질문제안.js'))+open('chat.js').read()
 for a,b in (('/*CHATCSS*/',open('chat.css').read()),('<!--CHATHTML-->',open('chat.html').read().replace('/*RAGDATA*/',body)),('/*CHATJS*/',js)): assert h.count(a)==1,a; h=h.replace(a,b)
 if S5:h=num(h)
 open('talk.html','w').write(h)

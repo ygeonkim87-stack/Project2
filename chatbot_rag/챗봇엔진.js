@@ -139,7 +139,7 @@ function chatEngine(R,legacy,sense){
   const better=(q,r)=>{if(!OU.length||r.again||r.follow||r.here||r.count||r.gc||r.ask)return r;const b=gnear(q,1)[0];if(!b||b.s<.55&&!GOVW.test(q)&&r.kind!=='none')return r;const s=b.s+(GOVW.test(q)?.12:0),own=r.kind==='none'?(r.sure?.8:.52):r.kind==='off'?.8:r.kind==='num'?(NUMQ.test(q)||METRIC.test(q)&&r.sure?.96:.86):Math.max(r.score||0,.5)+.04;return s>own?gov(b.c,b.s+(GOVW.test(q)?.12:0)):r};
   // ---- 바로 답하기: 묻는 방식이 분명한 말은 AI에게 넘기지 않고 바로 답한다 (장 번호, 점수 비교, 모아 보기, 고쳐 말하기, 발표 준비, 인사) ----
   // Step 요약 카드의 번호. Step 5를 더할 때 여기에 한 줄 더한다
-  const STID=n=>({0:'T20',1:'T21',2:'T22',3:'T23',4:'T28'})[n];
+  const STID=n=>({0:'T20',1:'T21',2:'T22',3:'T23',4:'T28',5:'T54'})[n];
   // 전처리 전 원본에서 센 답 개수와 전처리 뒤 비율 (데이터_만들기.py). 질문, 해, 점수를 읽어 바로 답한다
   const RW=R.raw,RM=[['Q69',/(내가|나의|개인).{0,6}인정|인정.{0,4}만족/],['Q25',/발언권|영향을/],['Q17',/성과인정|인정|성과의?차이/],['Q41',/결재|승인/],['Q45',/공정/],['Q13',/자율/],['Q60',/소통/],['Q50',/경청|들어/],['Q52',/신뢰|상사/],['Q57',/경영진.{0,6}(동기|의욕)|경영진/],['Q62',/존경/],['Q71',/급여|월급|연봉/],['Q5',/업무량/],['Q88',/애착/],['Q70',/직무만족|일에대한만족/],['Q30',/아이디어/],['Q90',/사명감|공익/],['Q72',/만족/]],RN={Q25:'발언권',Q17:'성과 인정',Q41:'업무 결재',Q45:'공정성',Q13:'자율성',Q60:'부서 간 소통',Q50:'상사의 경청',Q52:'상사 신뢰',Q57:'경영진의 동기 부여',Q62:'경영진 존경',Q71:'급여 만족',Q5:'업무량',Q88:'조직 애착',Q70:'직무 만족',Q72:'조직 만족도',Q69:'내가 받는 인정',Q30:'새 아이디어 반영',Q90:'공익에 대한 사명감'},RD=[['DSUPER','직급'],['DAGEGRP','나이'],['DFEDTEN','근속'],['DSEX','성별'],['DRNO','인종'],['DHISP','히스패닉 여부'],['DDIS','장애 여부'],['DMIL','군 복무 여부']],num=v=>v.toLocaleString('en-US');
   const rawAns=(q,out)=>{if(!RW)return null;const n=q.replace(/\s/g,''),raw=/전처리|원본|원자료|원시|로데이터|rawdata|csv|가공전|정제전/i.test(n),pt=n.match(/(?<!\d)([1-5])점(?!만점|척도|짜리)/),bl=/빈칸|결측|무응답|안쓴칸|비워/.test(n),dk=/모름|모른다|x로/i.test(n)&&!/처리|섞/.test(n),ds=/(점수|답|응답)(별|의)?(분포|개수|건수)/.test(n);if(!(raw||pt||bl||dk||ds)||/가중치|왜|이유|어떻게처리|버렸|지웠|삭제|예측|확률|모델|만점|신뢰하는|믿는|안되|아니라|나머지|상사만|경영진만|둘다|모두(별로|나쁘|좋)/.test(n))return null;
@@ -163,12 +163,13 @@ function chatEngine(R,legacy,sense){
     if(/^(이)?(발표)?(는|은)?언제(발표)?(해|하|야|예요)|발표(날짜|일정|날|일)(은|는|이)?/.test(n)&&/발표/.test(n)&&n.length<=14)return say('발표 날짜는 이 자료에 적혀 있지 않아요.','읽는 시간은 본문만 약 19분이에요.',TIPS);
     if(/발표자(가|는|은)?누구|누가발표/.test(n))return say('발표하는 사람은 이 자료에 적혀 있지 않아요.','발표 내용은 무엇이든 물어보세요.',TIPS);
     if(/(다음|남은)(단계|스텝|step)|(step|스[텝탭])5/i.test(n)&&n.length<=20)return say('지금은 Step 4 좋은 상사까지 있어요.','Step 5에서는 부서마다 무엇부터 바꿀지 볼 거예요. 아직 넣지 않았어요.',['발표 전체를 요약해줘','Step 4를 요약해줘']);
+    if(/(시청|도청|구청|군청)(?![가-힣]*과학)|서울시|부산시|공기업|삼성|네이버|카카오/.test(n)&&/만족|인정|발언권|결재|공정|점수|몇/.test(n))return say('미국 연방공무원이 답한 설문만 있어서, 그곳의 값은 알 수 없어요.','미국 연방정부의 부서 123곳과 기관 30곳은 물어볼 수 있어요.',TIPS);
     if(/^(지금)?몇시|며칠|무슨요일|농담|노래|심심|사랑해|바보|멍청|배고|날씨/.test(n)&&n.length<=14)return say('저는 발표 내용만 답할 수 있어요.','궁금한 결과가 있으면 편하게 물어보세요.',TIPS);
     if(/^(영어|일본어|중국어)(로)?(말|답|설명|번역|해|바꿔)|^번역/.test(n))return say('저는 한국어로만 답할 수 있어요.','설문 질문의 영어 원문은 공개된 공식 문서에서 볼 수 있어요.',TIPS);
     // 2022년과 2024년 사이에 실무자 만족이 가장 많이 바뀐 기관
     if(/기관|부처/.test(n)&&/(많이|크게)(바뀐|바뀌|변한|변했|달라|오른|올랐|좋아|내린|떨어|나빠)/.test(n)&&!/질문|문항|왜|이유|부서/.test(n)){const dn=/내린|떨어|나빠/.test(n),L=Object.values(R.table.ag).map(d=>[d.n,+(d.sat[2]-d.sat[0]).toFixed(1),d.sat]).filter(x=>x[2].every(v=>v!=null)).sort((a,b)=>dn?a[1]-b[1]:/오른|올랐|좋아/.test(n)?b[1]-a[1]:Math.abs(b[1])-Math.abs(a[1])),t=L[0];return ok(out('num',{h:`${t[0]}의 만족이 가장 많이 ${t[1]>0?'올랐어요':'내렸어요'}.`,d:`실무자 만족이 2022년 ${t[2][0].toFixed(1)}%에서 2024년 ${t[2][2].toFixed(1)}%로 ${Math.abs(t[1]).toFixed(1)}%p ${t[1]>0?'올랐어요':'내렸어요'}. 이름이 있는 기관 ${L.length}곳을 비교했어요.`,b:[2022,2023,2024].map((y,i)=>[y+'년',t[2][i],i===2?1:0,t[2][i].toFixed(1)]),u:'%',s:null}))}
     // 단계별 장수
-    {const x=n.match(/(?:step|스[텝탭])([0-4])(?:은|는|이|가)?(?:전체|총|모두)?(?:몇|얼마)(?:장|페이지|쪽|슬라이드)/i);if(x){const T=[[2,6],[7,12],[13,22],[23,30],[31,37]][+x[1]];return say(`Step ${x[1]}${/[24]/.test(x[1])?'는':'은'} ${T[1]-T[0]+1}장이에요.`,`본문 ${T[0]}장부터 ${T[1]}장까지예요.`,[`Step ${x[1]}을 요약해줘`])}}
+    {const x=n.match(/(?:step|스[텝탭])([0-5])(?:은|는|이|가)?(?:전체|총|모두)?(?:몇|얼마)(?:장|페이지|쪽|슬라이드)/i);if(x){const T=[[2,4],[5,9],[10,17],[18,24],[25,30],[31,37]][+x[1]];return say(`Step ${x[1]}${/[245]/.test(x[1])?'는':'은'} ${T[1]-T[0]+1}장이에요.`,`본문 ${T[0]}장부터 ${T[1]}장까지예요.`,[`Step ${x[1]}을 요약해줘`])}}
     {const x=rawAns(q,out);if(x)return ok(x)}
     // 전체 장수
     if(/(몇|총|전체)(몇)?(장|페이지|쪽|슬라이드)|(장|페이지|쪽|슬라이드)(수|은|는|가|이)?(는|가|은|이)?(몇|얼마|총|전부|$)/.test(n)&&/몇|얼마|총|수/.test(n)&&n.length<=22&&!/\d장|읽|답안|시간|step|스[텝탭]|단계/i.test(n))return /부록/.test(n)&&!/본문|전체|총|합/.test(n)?say(`부록은 ${an}장이에요.`,`본문 ${bn}장까지 더하면 모두 ${bn+an}장이에요.`,[]):say(`본문 ${bn}장과 부록 ${an}장, 모두 ${bn+an}장이에요.`,'발표할 때는 본문만 보여 주고, 부록은 자세한 내용이 필요할 때 열어 봐요.',[]);
@@ -184,7 +185,7 @@ function chatEngine(R,legacy,sense){
       if((short||easy||ex||re)&&!rest){const z=L.r.orig||L.r,p=(z.h+' '+(z.d||'')).match(/(\d{1,2}(?:\.\d)?)%(?!p)/),hu=p?`${p[1]}%는 100명 중 약 ${Math.round(+p[1])}명이라는 뜻이에요.`:'';if(short)return{...ok({...L.r}),h:z.h,d:'',b:null,again:true,orig:z};
         const r={...ok({...L.r}),h:z.h,d:[z.d,hu].filter(Boolean).join(' '),again:true,orig:z};if(z.kind==='num'||z.kind==='gov')return r;return{...r,sure:false,redo:`앞의 답을 ${ex?'일터에서 있을 만한 장면을 예로 들어':'중학생도 알 수 있는 더 쉬운 말로'} 다시 설명해줘. 짧은 문장으로 쓰고 숫자는 가장 중요한 하나만 100명 중 몇 명인지로 말해줘. 앞의 답과 같은 문장을 쓰지 마. 앞의 질문: ${L.full}`,prev:L.full}}}
     // 단계끼리, 문제끼리 이어 보기
-    const st=[...n.matchAll(/(?:step|스[텝탭]|단계)?([0-4])(?:단계)?(?=이랑|랑|과|와|하고|에서|부터|까지|,|의|step|스[텝탭]|차이|비교|은|는|$)/gi)].map(x=>+x[1]),sw=/step|스[텝탭]|단계/i.test(n);
+    const st=[...n.matchAll(/(?:step|스[텝탭]|단계)?([0-5])(?:단계)?(?=이랑|랑|과|와|하고|에서|부터|까지|,|의|step|스[텝탭]|차이|비교|은|는|$)/gi)].map(x=>+x[1]),sw=/step|스[텝탭]|단계/i.test(n);
     if(/(세|3|네|4)(가지|개)?문제.*(이어|연결|흐름|관계)|(step|스[텝탭]|단계|이야기|발표).*(이어|연결|흐름)/i.test(n))return C('T17');
     if(sw&&new Set(st).size===2&&/차이|비교|다르|달라/.test(n)){const[a,b]=[...new Set(st)].sort(),x=card.get(STID(a)),y=card.get(STID(b));if(x&&y)return ok(out('card',{h:x.h,d:y.h+' '+(a===0?'앞 단계는 데이터를 준비하고, 뒤 단계는 그 데이터로 문제를 찾아요.':'앞 단계에서 찾은 문제가 다음 단계의 질문으로 이어져요.'),s:x.s,ss:[x.s,y.s],score:1}))}
     if(sw&&st.length>=2&&/에서|부터|까지|전부|모두/.test(n)&&/설명|정리|요약|간추|이어/.test(n))return C('T24');
@@ -198,7 +199,7 @@ function chatEngine(R,legacy,sense){
     if(/^(어려운)?(용어|단어|말)(들)?(을|를)?(좀)?(정리|설명|풀어|알려|뜻)/.test(n)&&n.length<=16)return say('궁금한 말을 눌러 보세요.','발표에 자주 나오는 말이에요.',['발언권이 뭐야?','성과 인정이 뭐야?','업무 결재가 뭐야?','%p가 뭐야?']);
     // 발표 준비
     if(/(예상|나올만한|자주나오는)질문|(청중|사람들|교수|강사|심사).{0,6}(질문|물어)/.test(n))return say('이런 질문이 나올 수 있어요. 누르면 답을 볼 수 있어요.','발표자 화면의 장마다 예상 질문과 답이 더 있어요.',['원인이라고 말할 수 있어?','왜 미국 자료를 썼어?','급여와 인정 중에 뭐가 더 중요해?','한국 회사에도 적용할 수 있어?']);
-    if(/발표.{0,6}(시간|몇분|얼마나걸)/.test(n))return say(`본문 ${bn}장을 읽으면 약 19분 걸려요.`,'1분에 300자를 읽는다고 보고 어림한 값이에요.',TIPS);
+    if(/발표.{0,6}(시간|몇분|얼마나걸)/.test(n))return say(`본문 ${bn}장을 읽으면 약 21분 걸려요.`,'1분에 300자를 읽는다고 보고 어림한 값이에요.',TIPS);
     if(/(팀장|관리자|상사|리더|매니저)(으로서|로서|이라면|라면|가|는|은)?(내가|나는)?.{0,4}(할일|뭘해야|뭐해야|무엇을해야|어떻게해야)/.test(n))return C('T16');
     // 인사와 사용법
     if(/^(안녕|하이|헬로|hi|hello|반가|처음뵙)/i.test(n)&&n.length<=12)return say('안녕하세요! 이 발표의 분석 결과를 쉽게 알려 드려요.','궁금한 것을 편하게 물어보세요. 이어서 물어도 돼요.',['발표 전체를 요약해줘','핵심 숫자만 알려줘','Step 0을 설명해줘']);
@@ -208,7 +209,7 @@ function chatEngine(R,legacy,sense){
     return null};
   // 같은 뜻의 다른 말을 하나로 모은다: '제일 만족이 높은 기관' → '만족이 가장 높은 기관', '내가 받는 인정' → Q69
   const same1=q=>q.replace(/^(성별|인종별?|인종에 ?따른|나이대?별?|연령대?별?|근속 ?기간별?|근속별?)(로|에 ?따른|에 ?따라)? ?(차이|격차)(는|가|를|은)? ?(있어|있나요?|커|큰가요?|어때|얼마야?|몇 ?%?p?야?|알려줘|보여줘)?[?.! ]*$/,(m,g)=>g.replace(/에 ?따른|별$/,'')+'별 만족 차이는?').replace(/(결재|소통)(이|가) ?(?:제일 ?|가장 ?)?(느린|늦은|막힌|막히는|안 ?되는|나쁜|빠른|잘 ?되는|좋은|원활한) ?(부서|곳)/,(m,t,j,w)=>`${t}${j} 가장 ${/빠른|(?<!안 ?)잘|좋은|원활/.test(w)?'높은':'낮은'} 부서`).replace(/^.*(제일|가장) ?(많이|크게) ?(바뀐|바뀌|변한|변했|달라진|달라졌)(?!.*(기관|부서)).*$/,'가장 많이 오른 질문은?').replace(/^([가-힣]+[부청])(?:이랑|랑|와|과|하고) ?([가-힣]+[부청])(?:을|를)? ?(?:비교|차이).*$/,'$1와 $2 만족 비교').replace(/(?:제일|가장) ?(만족도?|발언권|성과 ?인정|공정성|결재|소통)(이|가) ?(높|낮)/,'$1$2 가장 $3').replace(/^(만족도?(?:이|가)) ?(높|낮)은 ?(기관|부서)(은|는|이|가)?/,'$1 가장 $2은 $3$4').replace(/^(?:(20\d\d년) ?)?(?:내가 ?받는|내|나의|개인이 ?받는|상사에게 ?받는) ?인정(?:에 ?대한 ?만족)?(은|는|이|도)?(?= ?(몇|얼마|어때|점수|비율|[?]?$))/,(m,y,j)=>(y?y+' ':'')+'일을 잘했을 때 받는 인정에 만족하는 사람'+(j==='는'?'은':j||'은'));
-  const route=(q0,slide)=>{{const x=direct(String(q0).normalize('NFC').trim(),slide);if(x){if(x.kind!=='none'){mem.push({q:q0,full:x.prev||q0,r:x});if(mem.length>KEEP)mem.shift()}return x}}q0=same1(String(q0).normalize('NFC'));const ty=fixTypo(String(q0).normalize('NFC').trim()),q=ty.q;let full=/불만/.test(q)&&/가장|제일/.test(q)&&/질문|문항|항목/.test(q)?'점수가 가장 낮은 질문은?':q,r=mem.length&&/^(음+|어+|그거|그것|저거|이거|그래서|그니까|그러니까|좀 ?더|더)([은는도을를]|요)?[?.! ]*$/.test(q)?askBack(q,mem[mem.length-1]):gFollow(q)||follow(q,slide);
+  const route=(q0,slide)=>{q0=String(q0).replace(/((?:스텝|스탭|step) ?[0-5])(?:의|는|은)? ?결론(만|만요)[.?!]* *$/i,'$1 결론이 뭐야');{const c=mixed(String(q0).normalize('NFC').trim());if(c)return c}{const x=direct(String(q0).normalize('NFC').trim(),slide);if(x){if(x.kind!=='none'){mem.push({q:q0,full:x.prev||q0,r:x});if(mem.length>KEEP)mem.shift()}return x}}q0=same1(String(q0).normalize('NFC'));const ty=fixTypo(String(q0).normalize('NFC').trim()),q=ty.q;let full=/불만/.test(q)&&/가장|제일/.test(q)&&/질문|문항|항목/.test(q)?'점수가 가장 낮은 질문은?':q,r=mem.length&&/^(음+|어+|그거|그것|저거|이거|그래서|그니까|그러니까|좀 ?더|더)([은는도을를]|요)?[?.! ]*$/.test(q)?askBack(q,mem[mem.length-1]):gFollow(q)||follow(q,slide);
     if(!r)r=wording(q)||rateOf(q)||past(q)||both3(q);
     if(!r&&!/챗봇/.test(q)&&/응답률|응답 ?비율|답한 ?비율|회수율/.test(q)&&/얼마|몇|[은는이가]?[?]?$/.test(q)&&q.length<=20&&!/고 ?답|왜|기관|부서|낮|높|여성|남성|차이|20(20|21)|계산|공식/.test(q)&&!orgIn(q)){const y=yearOf(q);r={...count(''),h:y?`${y}년에는 설문을 받은 사람의 ${CNT.y[y][2]}%가 답했어요.`:'설문을 받은 사람 중 2022년 35%, 2023년 39%, 2024년 41%가 답했어요.',d:'해마다 조금씩 올랐지만, 절반이 넘는 사람은 답하지 않았어요.',b:[2022,2023,2024].map(k=>[k+'년',CNT.y[k][2],k===(y||2024)?1:0,String(CNT.y[k][2])]),u:'%'}}
     if(!r&&COUNTQ(q))r=count(q,{ask:/야[?]?$|맞|인가|니[?]?$/.test(q)&&!/몇/.test(q)});
@@ -229,12 +230,13 @@ function chatEngine(R,legacy,sense){
   const grow=q=>{if(!/좋아|나빠|나아|올랐|올라|내렸|떨어|늘었|줄었|변했|변화|바뀌|추이/.test(q)||/왜|이유|원인|때문|부서|기관|남성|여성|남자|여자|관리자|실무자|세 |나이|근속|동료|급여|차이/.test(q)||!/3년|세 해|해마다|동안|2022/.test(q))return null;const m=[...new Set((q.match(/성과 ?인정|인정|발언권|공정성/g)||[]).map(x=>/인정/.test(x)?'성과 인정':x))];if(m.length!==1||/만족/.test(q))return null;
     const t=(legacy(m[0]+' 3년 추이',true).a||'').match(/2022년 ([\d.]+)% → 2023년 ([\d.]+)% → 2024년 ([\d.]+)%/);if(!t)return null;const v=t.slice(1).map(Number),up=v[0]<v[1]&&v[1]<v[2],dn=v[0]>v[1]&&v[1]>v[2],w=m[0]+((m[0].charCodeAt(m[0].length-1)-0xac00)%28?'은':'는');
     const r={...out('num',{h:up?`네, ${w} 3년 동안 해마다 올랐어요.`:dn?`${w} 3년 동안 해마다 내려갔어요.`:`${w} 3년 동안 오르내렸어요.`,d:`2022년 ${t[1]}% → 2023년 ${t[2]}% → 2024년 ${t[3]}%예요.`,b:v.map((x,i)=>[2022+i+'년',x,i===2?1:0,t[i+1]]),u:'%',s:null}),sure:true};mem.push({q,full:q,r});return r};
-  const solve=(q,full,slide,topic)=>{const keep=mem,kl=last;mem=[];last=null;legacy.back(null);let r;try{full=full.replace(/^(진짜|정말|에이|아니|근데|그런데|그럼)[?.!, ]+(?=\S{2})/,'');r=grow(full)||route(full,slide);
+  const solve=(q,full,slide,topic)=>{const keep=mem,kl=last;mem=[];last=null;legacy.back(null);let r;try{full=full.replace(/^(진짜|정말|에이|아니|근데|그런데|그럼)[?.!, ]+(?=\S{2})/,'');r=grow(full)||route(full,slide);if(r.calc)return r;
       // AI가 뜻으로 고른 주제와 숫자표에서 찾은 답의 주제가 다르면, 글자만 비슷한 엉뚱한 답이므로 버린다
       if(r.sure&&r.kind==='gov'&&!r.step&&/너무|아냐|아니야/.test(full))r={...r,sure:false};
       if(topic&&r.kind==='num'&&!r.step){const w=kit.TOPICS[topic];if(topic==='기타')r={...r,sure:false};else if(w?!w.test(r.h+' '+(r.d||'')):true)r={...out('none',{h:'딱 맞는 답을 찾지 못했어요.',d:'조금만 더 자세히 물어봐 주세요.',tips:TIPS}),miss:true}}
       // 판단을 묻거나 준비된 질문과 똑같지 않으면, 준비된 답을 바로 내보내지 않고 근거로만 써서 AI가 질문에 맞게 답한다
       if(r.sure&&r.kind==='card'&&!r.here&&!r.step&&((r.score||0)<.92||JUDGE.test(full)))r={...r,sure:false}}finally{const m=mem[0];mem=keep;if(m&&r&&r.kind!=='none'){m.q=q;m.full=full;mem.push(m);if(mem.length>KEEP)mem.shift()}else last=kl}return r};
+  const MIX=typeof chatMix==='function'?chatMix(R.cube,R.table):()=>null,mixed=(q,f)=>{const m=mem[mem.length-1],x=MIX(f||q,m&&m.r.calc);if(!x)return null;const r={...out('num',x),sure:true};mem.push({q,full:f||q,r,org:orgIn(f||q),said:orgIn(f||q)});if(mem.length>KEEP)mem.shift();return r};
   const snap=()=>[mem.slice(),last,legacy.keep()],back=s=>{mem=s[0];last=s[1];legacy.back(s[2])};
   // 무슨 뜻인지 애매하면 앞의 답을 되풀이하지 않고 되묻는다. 사이트에서는 AI가 앞 대화와 함께 먼저 읽는다
   const askBack=(q,m)=>{const me=(m.full.match(METRIC)||[])[0],t=m.r.count?['그중 남성은 몇 명이야?','2022년은 몇 명이야?','응답률은?']:m.r.gc?[`${gn(m.r.gc.g)} 만족은 몇 %야?`,'2022년은?','나머지는?']:m.r.kind==='num'&&me?[`남성 ${me}은?`,`2022년 ${me}은?`,'확실해?']:m.r.card?[...m.r.card.q.filter(x=>x!==m.full).slice(0,2),'근거는?']:TIPS;return out('none',{h:`‘${q.replace(/[?.! ]+$/,'')}’만으로는 무엇을 묻는지 모르겠어요.`,d:`방금 이야기한 ‘${m.full.replace(/[?.! ]+$/,'')}’에 이어서 묻는 건가요? 이런 뜻이면 눌러 주세요.`,tips:t,ask:true,sure:false})};
@@ -243,7 +245,7 @@ function chatEngine(R,legacy,sense){
   // ‘남성과 여성의 만족 차이’에서 ‘성과’, ‘성과 … 차이’로 잘못 읽지 않게 조사 ‘과’를 떼어 둔다
   const core=(q0,slide)=>{let q=String(q0).normalize('NFC').trim().replace(/([남여])성과(?= )/g,'$1성,').replace(/경영진(의|에 대한)? ?만족도?/g,'경영진 점수');const bare=q.replace(/[?.!\s~]/g,'');
     // 'Step 0을 간추려 설명해줘'처럼 한 단계나 발표 전체를 통째로 물으면 그 요약을 준다. 다른 주제가 섞이면 아래에서 찾는다
-    {const st=/(?:step|스[텝탭]|단계)\s*([0-4])|([0-4])\s*단계/i,m=q.match(st),all=!m&&/전체|전부|처음부터|발표/.test(q)&&/간추|요약|정리|설명|줄여/.test(q),left=q.replace(st,'').replace(m?/데이터 ?준비|문제 ?발견|성과 ?관리와 ?인정|성과와 ?인정|일하는 ?과정|좋은 ?상사/g:/^$/,'').replace(/간추려|간추린|간추|요약|정리|설명|소개|알려|말해|내용|전체|전부|처음부터|끝까지|발표|부분|단계|간단히|간단하게|간략하게|간략히|짧게|쉽게|자세히|자세하게|줄여서?|한번|다시|어떤|무슨|무엇|무얼|뭐|뭘|했는지|했어|했나|한 ?일|하는|한|해|줄래|주세요|줘|좀|대해서?|에서|이야|인지|인가|야|거|것|을|를|은|는|이|가|의|에|요|지|\d+ ?줄로?|[\s?.!,~]/g,'');
+    {const st=/(?:step|스[텝탭]|단계)\s*([0-5])|([0-5])\s*단계/i,m=q.match(st),all=!m&&/전체|전부|처음부터|발표/.test(q)&&/간추|요약|정리|설명|줄여/.test(q),left=q.replace(st,'').replace(m?/데이터 ?준비|문제 ?발견|성과 ?관리와 ?인정|성과와 ?인정|일하는 ?과정|좋은 ?상사|부서별 ?제안/g:/^$/,'').replace(/간추려|간추린|간추|요약|정리|설명|소개|알려|말해|내용|전체|전부|처음부터|끝까지|발표|부분|단계|간단히|간단하게|간략하게|간략히|짧게|쉽게|자세히|자세하게|줄여서?|한번|다시|어떤|무슨|무엇|무얼|뭐|뭘|했는지|했어|했나|한 ?일|하는|한|해|줄래|주세요|줘|좀|대해서?|에서|이야|인지|인가|야|거|것|을|를|은|는|이|가|의|에|요|지|\d+ ?줄로?|[\s?.!,~]/g,'');
       if((m||all)&&!left){const c=card.get(m?STID(+(m[1]||m[2])):'T24');if(c){last={q,slide:c.s||null,card:c,k:'c'};return out('card',{...pack(c),score:1,sure:true,step:true})}}}
     const fin=(r,k)=>{r.sure=r.kind==='off'||r.kind==='num'&&!/거야|거잖|잖아|아닐까|아냐|아니야|데도|아도|어도|줘도|해도|봐도|는데|하면|으면|왜|이유|까닭|해야/.test(q)&&(NUMQ.test(q)||/어떻게 ?(돼|되|나)|각각|어때/.test(q)&&METRIC.test(q)&&!!gOf(q)||q.replace(/[^가-힣]/g,'').length<=9)||!r.guess&&k==='c'&&r.kind==='card'&&(r.here||(r.score||0)>=.7);if(r.kind!=='none')last={q,slide:r.s||null,card:r.card||null,k};return r};
     // 지금 보는 장이나 앞 답을 가리키는 짧은 질문
@@ -296,6 +298,6 @@ const LGAP={gov:1.4,num:2.5};const relearn=(q,r)=>{if(!LM||r.sure||r.here||r.aga
   const name=s=>kit.name(s);
   const kit=chatKit(R);
   const numline=(q,r)=>{if(r&&r.kind==='num')return r.h+' '+(r.d||'');const k=legacy.keep(),x=legacy(q,true);legacy.back(k);return x&&x.a&&/\d+\.\d%/.test(x.a)&&x.a.length<420?x.a:''};
-  return{numline,grams,sensevec:q=>SM.vec(q),learned,route,solve,snap,back,direct:(q,s)=>{const k=snap(),x=route(q,s);if(x&&x.step)return x;back(k);return null},memory:()=>mem.map(x=>({q:x.q,a:(x.r.h+' '+x.r.d).slice(0,300)})),near,gnear,pages,evidence,name,card,doc,reset,tok,kit}
+  return{numline,grams,sensevec:q=>SM.vec(q),learned,route,solve,snap,back,direct:(q,s)=>{const k=snap(),x=route(q,s);if(x&&(x.step||x.calc))return x;back(k);return null},memory:()=>mem.map(x=>({q:x.q,a:(x.r.h+' '+x.r.d).slice(0,300)})),near,gnear,pages,evidence,name,card,doc,reset,tok,kit}
 }
 if(typeof module!=='undefined')module.exports=chatEngine;

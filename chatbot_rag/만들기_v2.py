@@ -32,12 +32,12 @@ B4=re.findall(r'\d[\d,]*(?:\.\d+)?',open(P+'../build/block4b.js',encoding='utf-8
 OK={'68.5','186','200','100'};bad=[]
 X=json.load(open(P+'시험결과.json'));pc=lambda a,b:'%.1f'%(a/b*100);ai=X.get('ai')  # 챗봇 채점 결과는 카드의 {낱말} 자리에 들어간다
 F6=dict(asked=f"{X['asked']:,}",rate=pc(X['ok'],X['asked']),bn=X['blind'][0],brate=pc(X['blind'][1],X['blind'][0]),ai=f" 사이트의 AI에 물은 {ai[0]}개는 {pc(ai[1],ai[0])}%를 제대로 답했어요." if ai else '');nums|={str(v).replace(',','') for v in F6.values()}|({str(ai[0]),pc(ai[1],ai[0])} if ai else set())
-CT=open(P+'원고/06_답카드.md',encoding='utf-8').read()
+CT=open(P+'원고/06_답카드.md',encoding='utf-8').read().rstrip()+'\n'+open(P+'원고/08_Step5카드.md',encoding='utf-8').read()  # 08은 Step 5 답
 for k,v in F6.items():CT=CT.replace('{%s}'%k,str(v))
 for b in re.split(r'\n@',CT)[1:]:
     L=b.strip().split('\n');h=L[0].split(' ',1);f={}
     for l in L[1:]:f[l[0]]=l[2:]
-    k=h[0];sl=f.get('S',k);assert sl in M,(k,sl);c=dict(id=k,s=sl,t=h[1] if len(h)>1 else M[k][0],h=f['H'],d=f['D'],q=[x.strip() for x in f['Q'].split(' / ')])
+    k=h[0];sl=f.get('S',k);assert sl in M,(k,sl);assert k not in [x['id'] for x in C],('같은 번호',k);c=dict(id=k,s=sl,t=h[1] if len(h)>1 else M[k][0],h=f['H'],d=f['D'],q=[x.strip() for x in f['Q'].split(' / ')])
     if 'C' in f:c['c']=f['C']
     if 'B' in f:
         body,u=f['B'].split(';');c['b']=[[x.split('=')[0],float(x.split('=')[1].strip('*')),1 if '*' in x else 0,x.split('=')[1].strip('*')] for x in body.split('|')];c['u']=u.strip()
@@ -55,8 +55,11 @@ assert all('apr' in d for d in T['dept'].values())
 json.dump(T,open(P+'답변표.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 old=[dict(q=x['q']+x.get('m',[]),e=x.get('e') or yo(x['a']),a=yo(x['a']),id=x['id']) for x in json.load(open(P+'짧은답.json',encoding='utf-8')) if x['id']!='P-01']
 # 공식 문서 카드 (공식자료_만들기.py가 만든다). STEP보다 뒤의 내용은 넣지 않는다
-STEP=4;OFF=json.load(open(P+'공식자료.json',encoding='utf-8'));OFF['cards']=[c for c in OFF['cards'] if c.get('n',0)<=STEP]
+STEP=5;OFF=json.load(open(P+'공식자료.json',encoding='utf-8'));OFF['cards']=[c for c in OFF['cards'] if c.get('n',0)<=STEP]
 if STEP<3:OFF['items']={k:v for k,v in OFF['items'].items() if k not in('Q13','Q14','Q40','Q41','Q60')}
 RAW=json.load(open(P+'데이터/전처리전후.json',encoding='utf-8'))  # 전처리 전 원본에서 센 답 개수와 전처리 뒤 비율
-json.dump(dict(cards=C,qa=QA,docs=D,old=old,off=OFF,table=T,raw=RAW),open(P+'챗봇자료.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+CU=json.load(open(P+'계산표.json',encoding='utf-8'))  # 부서, 연도, 직급을 섞어 묻는 질문에 쓰는 표
+V=json.dumps(dict(cards=C,qa=QA,docs=D,old=old,off=OFF,table=T,raw=RAW,cube=CU),ensure_ascii=False,separators=(',',':'))
+for a,b in json.load(open(P+'../build/block5_챗봇말.json',encoding='utf-8')):V=re.sub(a,lambda m:b,V)  # 발표 화면에서 바꾼 말과 같게
+json.loads(V);open(P+'챗봇자료.json','w',encoding='utf-8').write(V)
 print('카드',len(C),'예상 질문',len(QA),'발표 장',len(D),'이전 짧은 답',len(old),'질문 말',sum(len(c['q']) for c in C),'크기 KB',os.path.getsize(P+'챗봇자료.json')//1024)
