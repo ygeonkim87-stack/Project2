@@ -38,12 +38,13 @@ export const remain = async (env, n) => {
   try { const c = env.COUNTER.get(env.COUNTER.idFromName('all')), v = +(await (await (n ? c.fetch('https://counter/use', { method: 'POST', body: String(n) }) : c.fetch('https://counter/left'))).text()); return Number.isFinite(v) ? v : null; } catch { return null; }
 };
 export const EMPTY = 1e12; // 잔액이 없다는 답이 오면 0%로 만든다
-export const ask = async (env, system, content, ms) => {
+// schema를 주면 답의 모양과 고를 수 있는 낱말을 정해 놓고 받는다
+export const ask = async (env, system, content, ms, schema) => {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST', signal: AbortSignal.timeout(ms),
     headers: { 'content-type': 'application/json', 'x-api-key': String(env.ANTHROPIC_API_KEY).trim(), 'anthropic-version': '2023-06-01' },
     // 빨리 답하도록 생각은 짧게 한다. 생각한 글도 max_tokens에 들어가므로 넉넉히 둔다
-    body: JSON.stringify({ model: CLAUDE, max_tokens: 2500, system, output_config: { effort: 'low' }, messages: [{ role: 'user', content }] }),
+    body: JSON.stringify({ model: CLAUDE, max_tokens: 2500, system, output_config: { effort: 'low', ...(schema && { format: { type: 'json_schema', schema } }) }, messages: [{ role: 'user', content }] }),
   });
   if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error('claude ' + r.status + (/credit balance/i.test(e?.error?.message || '') ? ' 잔액 부족' : ' ' + String(e?.error?.type || '').replace(/[^a-z_]/g, ''))); }
   const j = await r.json();
