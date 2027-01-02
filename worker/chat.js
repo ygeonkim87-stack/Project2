@@ -144,11 +144,11 @@ export async function chat(request, env) {
     if (v) { const [e] = await embed(env, [hist.length && q.length < 14 ? hist.at(-1).q + ' ' + q : q]); ids = [...new Set([...pick(v, e, ids, 4), ...ids])].slice(0, 7); }
   } catch {}
   if (!ids.length) return json({ ok: false, why: '근거 없음' });
-  const ev = K.evText(ids, clean(b.num, 420));
+  const ev = K.evText(ids, clean(b.num, 1100));
   let extra = '';
   try {
     for (let n = 0; n < 2; n++) {
-      const a = K.parse(await w.run(K.prompt(q, ev, slide, hist) + extra, K.RULE, 500, 0.2, 12000), ev);
+      const a = K.parse(await w.run(K.prompt(q, ev, slide, hist) + extra, K.RULE, 500, 0.2, 12000), ev + '\n' + q);
       if (!a.bad) { delete a.card; return json({ ok: true, ans: a, ...w.log }); }
       extra = `\n\n앞의 답은 근거와 맞지 않는 부분(${a.bad})이 있어 쓸 수 없었다. 근거에 적힌 숫자만 그대로 써서 다시 답한다.`;
     }

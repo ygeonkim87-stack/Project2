@@ -59,7 +59,13 @@ STEP=5;OFF=json.load(open(P+'공식자료.json',encoding='utf-8'));OFF['cards']=
 if STEP<3:OFF['items']={k:v for k,v in OFF['items'].items() if k not in('Q13','Q14','Q40','Q41','Q60')}
 RAW=json.load(open(P+'데이터/전처리전후.json',encoding='utf-8'))  # 전처리 전 원본에서 센 답 개수와 전처리 뒤 비율
 CU=json.load(open(P+'계산표.json',encoding='utf-8'))  # 부서, 연도, 직급을 섞어 묻는 질문에 쓰는 표
-V=json.dumps(dict(cards=C,qa=QA,docs=D,old=old,off=OFF,table=T,raw=RAW,cube=CU),ensure_ascii=False,separators=(',',':'))
+_p=json.load(open(P+'부서제안.json',encoding='utf-8'));_sv=[c for c,d in _p['d'].items() if d['m']>=3]
+# AI가 늘 함께 보는 발표의 뼈대
+CORE=('순서: Step 0 데이터 준비 → Step 1 실무자와 관리자의 발언권 차이 → Step 2 성과 인정 → Step 3 업무 결재와 일하는 과정 → Step 4 상사가 좋아도 생기는 불만과 경영진 → Step 5 먼저 볼 부서 17곳과 90일 제안. '
+ '결론: 좋은 상사를 만나는 운에 맡기지 않는 조직을 만들자. 이유부터 묻고, 한 팀에서 90일 해 보고, 하지 않은 팀보다 나아졌을 때만 넓힌다. '
+ '먼저 볼 17곳(먼저 볼 것): '+', '.join(T['dept'][c]['n']+'('+'·'.join(_p['k'][i] for i in _p['d'][c]['f'])+')' for c in _sv)+'. '
+ '이 자료에 없는 것: 이직과 퇴사, 재택근무 분석, 급여 금액, 개인의 답과 이름, 2021년 이전과 2025년 이후, 미국 연방정부가 아닌 곳, 왜 그렇게 답했는지. 원인은 확인하지 않았다.')
+V=json.dumps(dict(cards=C,qa=QA,docs=D,old=old,off=OFF,table=T,raw=RAW,cube=CU,plan=json.load(open(P+'부서제안.json',encoding='utf-8')),core=CORE),ensure_ascii=False,separators=(',',':'))
 for a,b in json.load(open(P+'../build/block5_챗봇말.json',encoding='utf-8')):V=re.sub(a,lambda m:b,V)  # 발표 화면에서 바꾼 말과 같게
 json.loads(V);open(P+'챗봇자료.json','w',encoding='utf-8').write(V)
 print('카드',len(C),'예상 질문',len(QA),'발표 장',len(D),'이전 짧은 답',len(old),'질문 말',sum(len(c['q']) for c in C),'크기 KB',os.path.getsize(P+'챗봇자료.json')//1024)
