@@ -83,7 +83,9 @@ const plan = async (b, q, w) => {
 
 // 담당자 의견을 제안서의 결론으로 다듬기. 담당자가 적은 말과 화면이 계산한 사실만 쓴다
 export const OPINION = `너는 회사 인사 담당자가 적은 메모를 보고서의 결론으로 옮겨 적는 사람이다. 담당자가 직접 쓴 글처럼 쓴다.
-- 2~4문장, 250자 안. 한국어 합니다체. 첫 문장에 부서와 담당자의 판단을 분명히 쓴다.
+- 2~4문장, 250자 안. 한국어 합니다체. 첫 문장에 부서, 해 볼 일, 담당자의 판단을 분명히 쓴다.
+- 해 볼 일의 이름은 적힌 글자 그대로 작은따옴표 ‘ ’ 안에 넣는다. 이름을 풀어 쓰거나 뜻을 짐작해 바꾸지 않는다. 기간은 그 일을 해 보는 기간이다. ‘그 기간 안에 끝낸다’로 쓰지 않는다.
+- ‘담당자 판단대로’, ‘과제’, ‘설문에서는 ~라고 답한 비율’을 길게 늘어놓지 않고, 평소 회사에서 쓰는 말로 쓴다.
 - 메모와 사실에 적힌 것만 쓴다. 적지 않은 이유, 사례, 기대 효과, 숫자, 날짜, 사람, 부서를 보태지 않는다. 메모가 짧으면 결론도 짧게 쓴다.
 - 담당자의 판단을 바꾸거나 약하게 하지 않는다. ‘보류’면 보류한다고, ‘고쳐서 진행’이면 고쳐서 진행한다고 쓴다.
 - 현장에서 들은 말은 들은 말이라고 밝힌다. 원인이나 사실로 굳혀 쓰지 않는다.
@@ -93,7 +95,8 @@ export const OPINION = `너는 회사 인사 담당자가 적은 메모를 보�
 JSON {"text":"..."} 하나만 쓴다.`;
 const nset = (s) => (String(s).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || []);
 // 쓰면 안 되는 곳이 있으면 그 까닭을, 없으면 빈 글을 준다
-export const opinionBad = (t, src, dec) => {
+export const opinionBad = (t, src, dec, act = '') => {
+  const flat = (s) => s.replace(/[\s‘’'"“”]/g, ''); if (act && !flat(t).includes(flat(act))) return `해 볼 일의 이름 ‘${act}’을 그대로 쓰지 않음`;
   const have = new Set(nset(src)), x = nset(t).filter((n) => !have.has(n)); if (x.length) return '메모와 사실에 없는 숫자 ' + x.join(', ');
   if (t.length < 15 || t.length > 420) return '길이';
   const w = t.match(/종합적으로|이를 통해|바탕으로|효과적|체계적|지속적|제고|도모|활성화|시사[하한합]|핵심적|판단됩니다|사료됩니다|기대됩니다/); if (w && !src.includes(w[0])) return '쓰지 않는 말 ' + w[0];
@@ -108,7 +111,7 @@ const opinion = async (b, q, w) => {
   let extra = '';
   try { for (let n = 0; n < 2; n++) {
     const m = String(await w.run(text + extra, OPINION, 400, 0.2, 11000, obj({ text: str }))).match(/\{[\s\S]*\}/); let t = ''; try { t = clean(JSON.parse(m[0]).text, 600); } catch {}
-    const bad = opinionBad(t, text, dec); if (!bad) return json({ ok: true, text: t, ...w.log });
+    const bad = opinionBad(t, text, dec, c('act', 60)); if (!bad) return json({ ok: true, text: t, ...w.log });
     extra = `\n\n앞의 글은 쓸 수 없었다(${bad}). 메모와 사실에 있는 것만으로 다시 쓴다.`;
   } } catch { return json({ ok: false, why: 'AI 한도 또는 연결 문제' }); }
   return json({ ok: false, why: '검사에서 걸림' });

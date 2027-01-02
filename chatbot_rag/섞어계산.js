@@ -32,14 +32,16 @@ function chatMix(C,T){if(!C)return()=>null;
   const what=(id,n)=>n?`${QI[id][3]} 사람`:id==='Q72'?'조직에 만족한 사람':`${QI[id][2]} 사람`;
   const flow=(get,y)=>{const v=Y.map(get);return v.every(x=>x!=null)?`2022년 ${f(v[0])}% → 2023년 ${f(v[1])}% → 2024년 ${f(v[2])}%예요.`:''};
   const rank=(L,hi)=>L.filter(x=>x[1]!=null).sort((a,b)=>hi?b[1]-a[1]:a[1]-b[1]);
-  return(q,prev,legacyOnly)=>{
+  // '업무 결재 만족도'는 결재 질문 하나를 묻는 말이다. 만족도와 견주라는 말로 읽지 않게 뒤의 '만족'을 뗀다
+  const one=q=>String(q).normalize('NFC').replace(/(결재|승인|성과 ?인정|성과 ?관리|소통|협업|발언권|경영진|리더십|상사|업무량|자율성|공정성|일하는 ?과정)(에 ?대한|의|에)? ?만족(도|률|한 ?비율)?(?!한|하)/g,'$1');
+  return(q,prev,legacyOnly)=>{const q9=one(q),fx=q9!==String(q).normalize('NFC');q=q9;
     // 국방부는 자료에 육군부, 해군부, 공군부, 직할기관으로 나뉘어 있어서 넷을 함께 보여 준다
     if(/국방부/.test(q)&&!/국방부 ?(직할|본부|감찰|교육|[가-힣]{2,}(실|국|청)(?![가-힣]))/.test(q)){const P=parse(q.replace(/국방부(의|에서는?|는|은)?/g,' ')),i=[...new Set(P.items.map(x=>x.id))];if(i.length===1&&!P.org.length&&!Object.keys(P.g).length&&!/왜|이유|어떻게 ?(해|고치)/.test(q)){const L=['AR','NV','AF','DD'].filter(k=>C.a[k]).map(k=>[k==='DD'?'국방부 직할기관':strip(T.ag[k].n),Y.map((_,n)=>at(C.a[k].SA[n],i[0]))]),yy=P.years.length===1?P.years[0]:2024,v=L.map(x=>[x[0],x[1][yy-2022]]);if(v.every(x=>x[1]!=null))return{...say('국방부는 자료에 네 곳으로 나뉘어 있어요.',[`${yy}년 실무자 중 ${what(i[0])}은 ${v.map(([n,x])=>`${n} ${f(x)}%`).join(', ')}예요.`,(()=>{const o=[0,1,2].filter(n=>L.every(x=>x[1][n]!=null));return /3년|해마다|추이|변했|바뀌|달라/.test(q)&&o.length>1&&`${2022+o[0]}년부터 보면 ${L.map(([n,z])=>`${n} ${o.map(k=>f(z[k])).join(' → ')}%`).join(', ')}예요.${o.length<3?' 2022년에는 이 질문의 값이 없어요.':''}`})()],v.map((x,n)=>[...x,!n])),calc:P}}}
     let S=parse(q);const s=S.src,short=q.replace(/[^가-힣a-zA-Z0-9]/g,'').length<=14;
     if(/왜|이유|원인|때문|까닭|뜻|의미|어떻게 ?(해|하|고치|바꾸|계산)|해야|방법|중요|소용|필요|제안|가중치|몇 ?(명|건)|인원|기준|정의|\d ?장|step|스텝|단계|지수|순서대로 ?고치|부터|응답률|맞혀|맞힐|모름|빈칸|원본|전처리|3점|보통|실험|회귀|상관|모델|예측|될까|그래서|무슨 ?(일|곳)|뭐 ?하는|나중|내년|2025|2021|2020|앞으로/.test(s)||S.rest.length)return null;
     // 앞에서 계산한 답에 이어 짧게 물으면 바뀐 칸만 바꾼다: '관리자는?', '2022년은?', '산림청은?'
     if(prev&&short&&!S.cont&&/(은|는|이면|라면|쪽은)[?]? *$/.test(q.trim())&&!(S.items.length&&(S.org.length||Object.keys(S.g).length))){const P=prev;if(!S.items.length&&(Object.keys(S.g).length||S.org.length||S.years.length)||S.items.length===1){S={...P,cont:true,org:S.org.length?S.org:P.org,years:S.years.length?S.years:P.years,g:{...P.g,...S.g},items:S.items.length?[...(P.items.length>1?[P.items[0]]:[]),S.items[0]]:P.items,src:P.src,q:P.q}}}
-    const t=S.src,id=[...new Set(S.items.map(x=>x.id))],ds=Object.keys(S.g),y=S.years.length?S.years.at(-1):2024,top=/가장|제일|상위|하위|최고|최저|순위|많은 ?(부서|곳|기관)|낮은 ?(부서|곳|기관)|높은 ?(부서|곳|기관)|(어느|어떤) ?(부서|기관|곳)|어디에? ?(가|에)? ?(많|낮|높)/.test(t),gap=/차이|격차|벌어/.test(t),lowW=/낮|약한|약해|나쁘|나쁜|안 ?되|안된|안 ?된|별로|꼴찌|최저|하위|적은/.test(t),num=/몇|얼마|비율|퍼센트|%|프로|비교|차이|격차|어때|누가|어디|높|낮|많|적|더|[은는]\?? *$|심|추이|해마다|알려|보여/.test(t),nq=/불만|아니다|아니라고|부정|안 ?(된|돼|되)[가-힣]* ?(답|느끼|사람)|별로라|믿지 ?(않|못)/.test(t),out=(x)=>x&&{...x,calc:S};
+    const t=S.src,id=[...new Set(S.items.map(x=>x.id))],ds=Object.keys(S.g),y=S.years.length?S.years.at(-1):2024,top=/가장|제일|상위|하위|최고|최저|순위|많은 ?(부서|곳|기관)|낮은 ?(부서|곳|기관)|높은 ?(부서|곳|기관)|(어느|어떤) ?(부서|기관|곳)|어디에? ?(가|에)? ?(많|낮|높)/.test(t),gap=/차이|격차|벌어/.test(t),lowW=/낮|약한|약해|나쁘|나쁜|안 ?되|안된|안 ?된|별로|꼴찌|최저|하위|적은/.test(t),num=/몇|얼마|비율|퍼센트|%|프로|비교|차이|격차|어때|누가|어디|높|낮|많|적|더|[은는]\?? *$|심|추이|해마다|알려|보여/.test(t)||S.org.length===1&&id.length===2&&/[와과랑] /.test(t),nq=/불만|아니다|아니라고|부정|안 ?(된|돼|되)[가-힣]* ?(답|느끼|사람)|별로라|믿지 ?(않|못)/.test(t),out=(x)=>x&&{...x,calc:S};
     if(!num&&!top)return null;
     if(!S.org.length&&S.items.length>=2&&/(은|는|한|인|된|될|좋은|나쁜|높은|낮은|많은|높은데|낮은데) ?[가-힣 ]{0,12}(부서|팀|기관)(는|은|도|면)|부서도/.test(t))return null;
     if(!S.org.length&&/부서도|기관도/.test(t))return null;
@@ -79,7 +81,7 @@ function chatMix(C,T){if(!C)return()=>null;
       if(!id.length||id.length>1&&S.org.length>1)return null;
       if(id.length===1){const q=id[0],L=S.org.map(o=>[o.n,at(or(o,sg,yy),q,nq)]);if(L.some(x=>x[1]==null))return out(say('답한 사람이 적어서 보여 드리지 않아요.',['답이 100건보다 적은 칸은 비워 뒀어요.']));
         // 만족도, 발언권, 성과 인정, 결재의 기본 질문은 원래 숫자표가 답한다
-        if(L.length===1&&!S.cont&&!nq&&sg==='SA'&&['Q72','Q25','Q17'].includes(q)&&!/산림청|국립공원관리청/.test(t))return null;/* 이 두 곳은 제안 비교 카드가 먼저 잡혀서 여기서 바로 답한다 */const av=at(row(sg==='all'?{}:{S:sg[1]},yy),q,nq),base=`${gw} 전체`;
+        if(L.length===1&&!fx&&!S.cont&&!nq&&sg==='SA'&&['Q72','Q25','Q17'].includes(q)&&!/산림청|국립공원관리청/.test(t))return null;/* 이 두 곳은 제안 비교 카드가 먼저 잡혀서 여기서 바로 답한다 */const av=at(row(sg==='all'?{}:{S:sg[1]},yy),q,nq),base=`${gw} 전체`;
         if(L.length===1)return out(say(`${yy}년 ${L[0][0]}의 ${gw} 중 ${what(q,nq)}은 ${f(L[0][1])}%예요.`,[`${base}는 ${f(av)}%예요.`,S.org[0].k==='a'&&!S.years.length&&flow(k=>at(or(S.org[0],sg,k),q,nq))],[[L[0][0],L[0][1],1],[base,av]]));
         const m=rank([...L],!lowW);return out(say(`${yy}년 ${j(m[0][0],'이','가')} ${f(m[0][1])}%로 ${m.length>2?'가장':'더'} ${lowW?'낮아요':'높아요'}.`,[m.slice(1).map(([n,v])=>`${j(n,'은','는')} ${f(v)}%예요.`).join(' '),`${gw} 중 ${what(q,nq)}의 비율이에요. ${base}는 ${f(av)}%예요.`],[...m.map((x,i)=>[...x,!i]),[base,av]]))}
       const o=S.org[0],L=id.map(q=>[QI[q][1],at(or(o,sg,yy),q,nq)]);if(L.some(x=>x[1]==null))return null;const m=rank([...L],!lowW);return out(say(`${yy}년 ${o.n}에서는 ${j(m[0][0],'이','가')} ${f(m[0][1])}%로 ${m.length>2?'가장':'더'} ${lowW?'낮아요':'높아요'}.`,[m.slice(1).map(([n,v])=>`${j(n,'은','는')} ${f(v)}%예요.`).join(' '),`${gw}가 ‘${nq?'아니다':'그렇다'}’고 답한 비율이에요.`.replace('아니다’고','아니다’라고')],m.map((x,i)=>[...x,!i])))}
