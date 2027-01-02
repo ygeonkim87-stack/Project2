@@ -138,7 +138,7 @@ if S4:
         assert h.count(x)>=1,(h.count(x),x[:60]);h=h.replace(x,y,1)
     if S5:
         for x,y in (('MT.push(...MT4);','MT.push(...MT4,...MT5);'),('RL.push(...RL4);','RL.push(...RL4,...RL5a);'),('<button data-jump="5">Step 4</button>','<button data-jump="5">Step 4</button><button data-jump="6">Step 5</button>'),('<title>Step 0-4','<title>Step 0-5')):assert h.count(x)==1,x;h=h.replace(x,y)
-        i=h.index('\n',h.index('const MT4=S4.slice'));a,b=open('block5.js').read().replace('/*제안봇*/',open('block5_제안봇.js').read().replace('/*할일*/',open('block5_할일.js').read().replace('const EV5','EV5',1))).split('/*===*/');b5tail=b.strip();h=h[:i+1]+a+h[i+1:];assert h.count('/*S5B*/')==1;h=h.replace('/*S5B*/',b)
+        i=h.index('\n',h.index('const MT4=S4.slice'));a,b=open('block5.js').read().replace('/*제안봇*/',open('block5_제안봇.js').read().replace('/*할일*/',open('block5_할일.js').read().replace('const EV5','EV5',1)).replace('/*실무*/',open('block5_실무.js').read())).split('/*===*/');b5tail=b.strip();h=h[:i+1]+a+h[i+1:];assert h.count('/*S5B*/')==1;h=h.replace('/*S5B*/',b)
     for t,s in json.load(open('최종본_고침.json')):
         l=h.split('\n');k=[i for i,x in enumerate(l) if re.match(r"\{(?:g:\d,)?c:'[^']*',n:\d,t:'"+re.escape(t)+"'",x)];assert len(k)==1,(t,k)
         l[k[0]:k[0]+s.count('\n')+1]=s.split('\n');h='\n'.join(l)

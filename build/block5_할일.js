@@ -89,10 +89,10 @@ GR5={3:'실험에서 나아짐',2:'일부에서 나아짐',1.5:'연구 모음에
 WT5=[['이 부서에 맞는 것',/맞는|맞춤|알맞/],['실험으로 확인된 것',/실험|확인된|검증|연구/],['빨리 시작하기',/빨리|금방|바로 시작|서둘/],['일손이 적게 드는 것',/일손|적게|부담|쉬운/],['골고루',/골고루|상관없|다 중요|모두 중요/]],
 SQ5=D.s5.sqn,
 /* 부서가 전체보다 얼마나 나쁜지를 부서 사이 흩어짐으로 나눈 값 */
-fit5=(r,q)=>{const i=SQ5.indexOf(q);return i<0?1:Math.max(0,(D.s5.sq[r[0]][i]-D.s5.evq[q])/D.s5.sqd[i])},
+fit5=(r,q)=>{if(r.co)return 1;const i=SQ5.indexOf(q);return i<0?1:Math.max(0,(D.s5.sq[r[0]][i]-D.s5.evq[q])/D.s5.sqd[i])},
 ops5=(r,k)=>{const x=e5(r,k),L=OP5[k].map((a,i)=>({i,q:a[0],s:a[1],d:a.slice(2,6),t:a[6],h:a[7],e:a[8]?EV5[a[8]]:null,hr:HO5[k][i]}));if(x.m)L.push({i:9,q:MQ5[k],s:'더 나은 부서에서 배우기',d:[`${jo5(x.m,'을','를')} 찾아가 어떻게 하는지 듣고, 한 가지를 골라 해 본다`,'부서장','배운 것 가운데 실제로 해 본 수','하는 일이 다른데 그대로 따라 하지 않는지'],t:2,h:1,e:null,m:`상사 신뢰, 업무량, 급여 만족이 비슷한데 이 비율은 ${f1(x.mr)}%`});L.forEach(o=>o.g=o.e?o.e[0]:o.hr&&o.hr[2]?1.5:1);return L},
 /* 동료와 조언 나누기는 업무량을 직접 줄이지 않으므로 맞는 정도를 절반만 인정 */
 /* 여러 기준으로 순위를 매기는 방법(TOPSIS): 기준마다 가장 나쁜 것 0, 가장 좋은 것 1로 크기를 맞추고 중요도를 곱한 뒤, 가장 좋은 점에 가깝고 가장 나쁜 점에서 멀수록 높은 점수 */
 ts5=(M,w,up)=>{const c=j=>M.map(r=>r[j]),V=M.map(r=>r.map((v,j)=>{const a=Math.min(...c(j)),b=Math.max(...c(j)),z=b>a?(v-a)/(b-a):1;return w[j]*(b>a&&!up[j]?1-z:z)})),hi=w.map((_,j)=>Math.max(...V.map(r=>r[j]))),lo=w.map((_,j)=>Math.min(...V.map(r=>r[j])));return V.map(r=>{const a=Math.hypot(...r.map((v,j)=>v-hi[j])),b=Math.hypot(...r.map((v,j)=>v-lo[j]));return a+b?100*b/(a+b):50})},
 rk5=(r=g5(ST5.d),k=ST5.k,w=ST5.w==null?4:ST5.w)=>{const L=ops5(r,k),P=ts5(L.map(o=>[fit5(r,o.q)*(o.q==='Q5'&&o.e===EV5.peer?.5:1),o.g,o.t,o.h]),[0,1,2,3].map(j=>w===4?.25:j===w?.55:.15),[1,1,0,0]);L.forEach((o,i)=>o.p=P[i]);return L.sort((a,b)=>b.p-a.p||a.i-b.i)},
-my5=()=>({i:'x',s:ST5.x,q:'',e:null,g:1,t:2,h:1,d:[ST5.x,'부서장','실제로 한 날과 참여한 사람의 비율','비용이나 일손이 늘지 않는지'],m:'직접 적은 할 일. 준비 2주와 맡을 사람은 어림이라 바꿔도 됨'}),op5=()=>{if(ST5.o==='x')return my5();const L=ops5(g5(ST5.d),ST5.k);return L.find(o=>o.i===ST5.o)||L[0]},
+my5=()=>({i:'x',s:ST5.x,q:'',e:null,g:1,t:2,h:1,d:[ST5.x,...['부서장','실제로 한 날과 참여한 사람의 비율','비용이나 일손이 늘지 않는지'].map((t,i)=>(ST5.xd||[])[i]||t)],m:ST5.xd?'직접 낸 생각을 AI가 정리한 것. 맡을 사람과 볼 숫자가 맞는지 확인':'직접 적은 할 일. 준비 2주와 맡을 사람은 어림이라 바꿔도 됨'}),op5=()=>{if(ST5.o==='x')return my5();const L=ops5(g5(ST5.d),ST5.k);return L.find(o=>o.i===ST5.o)||L[0]},
